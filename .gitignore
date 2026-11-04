@@ -1,0 +1,23 @@
+# Local environments and IDE settings
+.venv/
+venv/
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+.DS_Store
+
+# Local competition data and generated outputs
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/outputs/experiments/*
+!/outputs/experiments/.gitkeep
+/outputs/submissions/*
+!/outputs/submissions/.gitkeep
