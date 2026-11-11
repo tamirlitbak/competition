@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "cv": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "inner_cv": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "ridge_search": {
+    "alpha_grid": [
+      0.0001,
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0,
+      10000.0,
+      100000.0,
+      1000000.0
+    ],
+    "refine_points": 9
+  },
+  "models": [
+    {
+      "key": "dummy",
+      "name": "Dummy Regressor",
+      "type": "dummy",
+      "features": "none",
+      "preprocessing": "none"
+    },
+    {
+      "key": "linear_14",
+      "name": "Linear Regression (14 Movies)",
+      "type": "linear",
+      "features": "first_14",
+      "preprocessing": "none"
+    },
+    {
+      "key": "linear_99",
+      "name": "Linear Regression (99 Movies)",
+      "type": "linear",
+      "features": "all_99",
+      "preprocessing": "mean_imputation_indicators_standard_scaling"
+    },
+    {
+      "key": "ridge_99",
+      "name": "Ridge Regression (99 Movies)",
+      "type": "ridge",
+      "features": "all_99",
+      "preprocessing": "mean_imputation_indicators_standard_scaling"
+    }
+  ]
+}
