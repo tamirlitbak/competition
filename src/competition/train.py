@@ -10,6 +10,8 @@ import sys
 import tempfile
 import time
 import zipfile
+import csv
+import shutil
 
 import numpy as np
 import pandas as pd
@@ -58,7 +60,7 @@ def build_pipeline(model: dict) -> Pipeline:
         steps = [("imputer", SimpleImputer(strategy="mean", add_indicator=True,
                                             keep_empty_features=True)),
                  ("scaler", StandardScaler())]
-    elif preprocessing != "none":
+    elif preprocessing not in {"none", "native_missing"}:
         raise ValueError(f"Unknown preprocessing: {preprocessing}")
     if model["type"] == "dummy":
         estimator = DummyRegressor(strategy="mean")
@@ -66,6 +68,10 @@ def build_pipeline(model: dict) -> Pipeline:
         estimator = LinearRegression(fit_intercept=True)
     elif model["type"] == "ridge":
         estimator = Ridge(fit_intercept=True, solver="cholesky")
+    elif model["type"] == "xgboost":
+        from xgboost import XGBRegressor
+        estimator = XGBRegressor(objective="reg:squarederror", tree_method="hist", n_jobs=1,
+                                 random_state=42, missing=np.nan)
     else:
         raise ValueError(f"Unknown model type: {model['type']}")
     return Pipeline(steps + [("model", estimator)])
@@ -148,6 +154,7 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict):
         x_train, x_valid = features.iloc[train_rows], features.iloc[valid_rows]
         y_train, y_valid = target[train_rows], target[valid_rows]
         alpha = None
+        chosen_params = None
         if config["model"]["type"] == "ridge":
             fitted, alpha, search, inner_splits = tune_ridge(
                 template, x_train, y_train, config["inner_cv"], config["ridge_search"])
@@ -157,6 +164,16 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict):
                 inner_assignments.append(pd.DataFrame({
                     "outer_fold": int(fold), "inner_fold": inner_fold,
                     "row_id": train_rows[inner_valid], "source_row": train_rows[inner_valid] + 1}))
+        elif config["model"]["type"] == "xgboost":
+            from competition.xgb_tuning import tune_xgboost
+            fitted, chosen_params, search, local_assignments = tune_xgboost(
+                x_train, y_train, config["xgboost_search"])
+            search.insert(0, "outer_fold", int(fold))
+            search_results.append(search)
+            local_assignments["row_id"] = train_rows[local_assignments["row_id"].to_numpy()]
+            local_assignments["source_row"] = local_assignments["row_id"] + 1
+            local_assignments.insert(0, "outer_fold", int(fold))
+            inner_assignments.append(local_assignments)
         else:
             fitted = clone(template).fit(x_train, y_train)
         raw_valid = fitted.predict(x_valid)
@@ -171,6 +188,8 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict):
                   "training_rmse": rmse(y_train, train_prediction),
                   "raw_training_rmse": rmse(y_train, raw_train),
                   "n_clipped": int(np.count_nonzero(raw_valid != valid_prediction)), "alpha": alpha}
+        if chosen_params is not None:
+            record["hyperparameters_json"] = json.dumps(chosen_params, sort_keys=True)
         fold_metrics.append(record)
         print(f"{config['model']['key']}: fold {fold}, RMSE={record['rmse']:.6f}, alpha={alpha}", flush=True)
     if not np.all(write_count == 1):
@@ -193,8 +212,9 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict):
 def run_experiment(root: Path, config: dict, reproduction_of=None) -> str:
     """Run one model and register it only after its artifacts are safely saved."""
     ratings, target, hashes = load_training_data(root)
-    if config["cv"] != {"n_splits": 5, "shuffle": True, "random_state": 42}:
-        raise ValueError("This competition uses the fixed 5-fold shuffled seed-42 protocol")
+    if (config["cv"].get("n_splits") not in (5, 10)
+            or config["cv"].get("shuffle") is not True or config["cv"].get("random_state") != 42):
+        raise ValueError("Use shuffled seed-42 folds: 10 for new work, 5 for historical runs")
     assignments, cv_id = load_or_create_folds(root, len(target), config["cv"], hashes)
     selected = select_features(ratings, config["model"]["features"])
     start = time.perf_counter()
@@ -207,15 +227,19 @@ def run_experiment(root: Path, config: dict, reproduction_of=None) -> str:
             folds.to_csv(folder / "fold_metrics.csv", index=False, float_format="%.17g")
             assignments.to_csv(folder / "outer_folds.csv", index=False)
             if searches:
-                pd.concat(searches, ignore_index=True).to_csv(folder / "ridge_search.csv", index=False)
+                search_name = "xgboost_search.csv" if config["model"]["type"] == "xgboost" else "ridge_search.csv"
+                pd.concat(searches, ignore_index=True).to_csv(folder / search_name, index=False)
                 pd.concat(inner, ignore_index=True).to_csv(folder / "inner_folds.csv", index=False)
             hyperparameters = {"fit_intercept": True} if config["model"]["type"] != "dummy" else {"strategy": "mean"}
-            if searches:
+            if searches and config["model"]["type"] == "ridge":
                 hyperparameters.update({"solver": "cholesky", "alpha_by_outer_fold": folds["alpha"].tolist(),
                                        "search": config["ridge_search"]})
+            if config["model"]["type"] == "xgboost":
+                hyperparameters = {"params_by_outer_fold": [json.loads(value) for value in folds["hyperparameters_json"]],
+                                   "search": config["xgboost_search"]}
             if reproduction_of:
                 previous = root / "outputs" / "experiments" / reproduction_of
-                original = pd.read_csv(previous / "oof_predictions.csv", float_precision="round_trip")
+                original = pd.read_csv(previous / "oof_predictions.csv")
                 for column in ["row_id", "source_row", "fold", "target", "prediction_raw", "prediction"]:
                     if not np.allclose(oof[column], original[column], rtol=1e-12, atol=1e-12):
                         raise ValueError(f"Replay differs from saved {column}")
@@ -235,7 +259,7 @@ def run_experiment(root: Path, config: dict, reproduction_of=None) -> str:
                    "preprocessing": config["model"]["preprocessing"],
                    "hyperparameters": json.dumps(hyperparameters, sort_keys=True),
                    "random_seed": config["cv"]["random_state"],
-                   "cv_settings": json.dumps({"outer": config["cv"], "inner": config["inner_cv"] if searches else None}, sort_keys=True)}
+                   "cv_settings": json.dumps({"outer": config["cv"], "inner": (config["xgboost_search"]["inner_cv"] if config["model"]["type"] == "xgboost" else config["inner_cv"]) if searches else None}, sort_keys=True)}
             row.update({f"fold_{int(fold.fold)}_rmse": fold.rmse for fold in folds.itertuples()})
             row.update({name: metrics[name] for name in ["mean_cv_rmse", "std_cv_rmse", "overall_oof_rmse",
                                                         "training_rmse", "raw_oof_rmse", "n_clipped"]})
@@ -260,9 +284,11 @@ def reproduce_experiment(root: Path, experiment_id: str):
     if file_hash(folder / "config.json") != metadata["config_hash"]:
         raise ValueError("Saved experiment configuration changed")
     current = environment_info()
-    for key in ["python", "packages"]:
-        if current[key] != metadata["environment"][key]:
-            raise ValueError("Environment differs: restore the saved requirements_lock.txt and Python version first")
+    matches = current["python"] == metadata["environment"]["python"]
+    matches &= all(current["packages"].get(name) == version
+                   for name, version in metadata["environment"]["packages"].items())
+    if not matches:
+        raise ValueError("Environment differs: restore the saved requirements_lock.txt and Python version first")
     for name, digest in metadata["data_hashes"].items():
         if file_hash(root / "data" / "raw" / name) != digest:
             raise ValueError(f"Input changed: {name}")
@@ -277,15 +303,34 @@ def reproduce_experiment(root: Path, experiment_id: str):
                 raise ValueError("Source snapshot checksum mismatch")
         environment = os.environ.copy()
         environment["PYTHONPATH"] = str(snapshot / "src")
-        subprocess.run([sys.executable, "-m", "competition.train", "--root", str(root),
+        # Historical code may use an older ledger schema. Replay in an isolated output
+        # directory, then append its completed record with today's schema adapter.
+        replay_root = snapshot / "run"
+        (replay_root / "data").mkdir(parents=True)
+        (replay_root / "data/raw").symlink_to(root / "data/raw", target_is_directory=True)
+        replay_outputs = replay_root / "outputs/experiments"
+        replay_outputs.mkdir(parents=True)
+        (replay_outputs / experiment_id).symlink_to(folder, target_is_directory=True)
+        subprocess.run([sys.executable, "-m", "competition.train", "--root", str(replay_root),
                         "--config", str(folder / "config.json"),
                         "--reproduction-of", experiment_id], env=environment, check=True)
+        with (replay_outputs / "experiment_log.csv").open() as handle:
+            rows = list(csv.DictReader(handle))
+        if len(rows) != 1:
+            raise ValueError("Replay must produce exactly one completed experiment")
+        replay_id = rows[0]["experiment_id"]
+        destination = root / "outputs/experiments" / replay_id
+        if destination.exists():
+            raise ValueError("Replay ID already exists")
+        shutil.move(str(replay_outputs / replay_id), destination)
+        append_experiment(root, rows[0])
+        print(f"Replay verified and registered: {replay_id}", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
-    parser.add_argument("--config", type=Path, default=Path("configs/baselines.json"))
+    parser.add_argument("--config", type=Path, default=Path("configs/xgboost_baseline.json"))
     parser.add_argument("--model", help="Run one configured model key")
     parser.add_argument("--reproduce", help="Replay an experiment using its archived code and settings")
     parser.add_argument("--reproduction-of", help=argparse.SUPPRESS)
@@ -312,7 +357,7 @@ def main():
         manifest = {"experiment_ids": experiment_ids}
         output = root / "outputs" / "experiments"
         write_json(output / f"round_{experiment_ids[0]}.json", manifest)
-        write_json(output / "baseline_round.json", manifest)
+        write_json(output / config.get("round_manifest", "baseline_round.json"), manifest)
     print("Saved experiments: " + ", ".join(experiment_ids), flush=True)
 
 

@@ -17,10 +17,11 @@ import pandas as pd
 FEATURE_LABELS = {
     "none": "No predictors (training-fold target mean)",
     "first_14": "First 14 movie ratings",
-    "all_99": "All 99 movie ratings + missingness indicators",
+    "all_99": "All 99 original movie ratings",
 }
 PREPROCESSING_LABELS = {
     "none": "None",
+    "native_missing": "Native NaN routing; no imputation or scaling",
     "mean_imputation_indicators_standard_scaling": "Fold-fitted movie means + missing indicators + standard scaling",
 }
 
@@ -50,16 +51,17 @@ def load_results(root, experiment_ids=None):
     for record in summary.to_dict("records"):
         run_dir = experiment_dir / record["experiment_id"]
         configurations[record["model_key"]] = json.loads((run_dir / "config.json").read_text())
+        n_splits = configurations[record["model_key"]]["cv"]["n_splits"]
         folds = pd.read_csv(run_dir / "fold_metrics.csv")
         oof = pd.read_csv(run_dir / "oof_predictions.csv")
         if len(oof) != 10000:
             raise ValueError("Each competition experiment must contain exactly 10,000 OOF users.")
-        if not np.array_equal(np.sort(oof["fold"].unique()), np.arange(1, 6)):
-            raise ValueError("OOF assignments must contain the five expected outer folds.")
-        if not np.array_equal(np.sort(folds["fold"]), np.arange(1, 6)):
+        if not np.array_equal(np.sort(oof["fold"].unique()), np.arange(1, n_splits + 1)):
+            raise ValueError("OOF assignments must contain the configured outer folds.")
+        if not np.array_equal(np.sort(folds["fold"]), np.arange(1, n_splits + 1)):
             raise ValueError("Fold metrics must contain exactly one record for each outer fold.")
-        if not oof.groupby("fold").size().eq(2000).all():
-            raise ValueError("Each outer validation fold must contain 2,000 users.")
+        if not oof.groupby("fold").size().eq(10000 // n_splits).all():
+            raise ValueError("Each outer validation fold must contain the expected number of users.")
         expected_rows = np.arange(len(oof))
         if not np.array_equal(oof["row_id"], expected_rows):
             raise ValueError("OOF predictions must preserve original, unique row order.")
@@ -122,13 +124,15 @@ def result_tables(results):
         if "alpha_by_outer_fold" in parameters:
             alphas = ", ".join(f"{alpha:.6g}" for alpha in parameters["alpha_by_outer_fold"])
             return f"Intercept; Cholesky solver; alpha by fold: [{alphas}]"
+        if "params_by_outer_fold" in parameters:
+            return "See saved per-fold XGBoost hyperparameters"
         if "strategy" in parameters:
             return f"strategy={parameters['strategy']}"
         return "fit_intercept=True"
     details["hyperparameters"] = details["hyperparameters"].map(compact_parameters)
     details["features"] = details["features"].replace(FEATURE_LABELS)
     details["preprocessing"] = details["preprocessing"].replace(PREPROCESSING_LABELS)
-    scores = summary[["model_name", *[f"fold_{i}_rmse" for i in range(1, 6)],
+    scores = summary[["model_name", *[f"fold_{i}_rmse" for i in range(1, int(folds["fold"].max()) + 1)],
                       "mean_cv_rmse", "std_cv_rmse", "overall_oof_rmse", "training_rmse"]].copy()
     scores["validation_minus_training"] = scores["mean_cv_rmse"] - scores["training_rmse"]
     clipping = summary[["model_name", "raw_oof_rmse", "overall_oof_rmse", "n_clipped"]].copy()
@@ -162,7 +166,7 @@ def result_tables(results):
     # Paired fold comparisons hold the validation users fixed for each difference.
     comparison_rows = []
     wide_folds = folds.pivot(index="fold", columns="model_key", values="rmse")
-    for previous, candidate in [("dummy", "linear_14"), ("linear_14", "linear_99"), ("linear_99", "ridge_99")]:
+    for previous, candidate in [("dummy", "linear_14"), ("linear_14", "linear_99"), ("linear_99", "ridge_99"), ("ridge_99", "xgboost_99")]:
         if previous in wide_folds and candidate in wide_folds:
             improvement = wide_folds[previous] - wide_folds[candidate]
             row = {"comparison": f"{candidate} versus {previous}", "folds_improved": int((improvement > 0).sum()),
@@ -192,7 +196,7 @@ def plot_performance(results):
     for record in summary.to_dict("records"):
         fold_rows = results["folds"].loc[results["folds"]["model_key"].eq(record["model_key"])].sort_values("fold")
         axes[1].plot(fold_rows["fold"], fold_rows["rmse"], marker="o", label=record["model_name"])
-    axes[1].set(title="Performance on the same held-out folds", xlabel="Outer fold", ylabel="Clipped validation RMSE", xticks=range(1, 6))
+    axes[1].set(title="Performance on the same held-out folds", xlabel="Outer fold", ylabel="Clipped validation RMSE", xticks=sorted(results["folds"]["fold"].unique()))
     axes[1].legend(fontsize=8)
     fig.tight_layout()
     return fig

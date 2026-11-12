@@ -6,6 +6,8 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import re
+import shutil
 from pathlib import Path
 import platform
 import subprocess
@@ -17,7 +19,7 @@ import pandas as pd
 from threadpoolctl import threadpool_info
 
 
-ENV_PACKAGES = ["numpy", "pandas", "scipy", "scikit-learn", "joblib", "threadpoolctl"]
+ENV_PACKAGES = ["numpy", "pandas", "scipy", "scikit-learn", "joblib", "threadpoolctl", "xgboost"]
 
 
 def write_json(path: Path, content):
@@ -90,14 +92,35 @@ def append_experiment(root: Path, row: dict):
     # A failed competing writer leaves its run artifacts intact and never erases history.
     with lock.open("x"):
         try:
+            fieldnames = list(row)
             if ledger.exists():
-                existing = pd.read_csv(ledger)
-                if list(existing.columns) != list(row):
-                    raise ValueError("Ledger schema changed; migrate explicitly, never overwrite")
-                if row["experiment_id"] in existing["experiment_id"].values:
+                # Read text cells exactly: schema expansion must preserve historical scores.
+                with ledger.open(newline="") as handle:
+                    reader = csv.DictReader(handle)
+                    fieldnames = reader.fieldnames
+                    previous_rows = list(reader)
+                if any(old["experiment_id"] == row["experiment_id"] for old in previous_rows):
                     raise ValueError("Experiment ID is already registered")
+                added = [key for key in row if key not in fieldnames]
+                missing = [key for key in fieldnames if key not in row]
+                if any(not re.fullmatch(r"fold_\d+_rmse", key) for key in added + missing):
+                    raise ValueError("Ledger schema changed beyond fold columns; migrate explicitly")
+                if added:
+                    # One-time backup plus atomic replacement; old rows only gain empty columns.
+                    backup = folder / "experiment_log_before_10fold.csv"
+                    if not backup.exists():
+                        shutil.copyfile(ledger, backup)
+                    fieldnames = fieldnames + added
+                    temporary = folder / ".experiment_log.expanding.csv"
+                    with temporary.open("w", newline="") as handle:
+                        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+                        writer.writeheader()
+                        writer.writerows(previous_rows)
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                    os.replace(temporary, ledger)
             with ledger.open("a", newline="") as handle:
-                writer = csv.DictWriter(handle, fieldnames=list(row))
+                writer = csv.DictWriter(handle, fieldnames=fieldnames)
                 if handle.tell() == 0:
                     writer.writeheader()
                 writer.writerow(row)

@@ -4,6 +4,76 @@ Predict each user's rating of *Miss Congeniality*. Lower RMSE is better. See
 [COMPETITION.md](COMPETITION.md), [EDA_SUMMARY.md](EDA_SUMMARY.md), and
 [BASELINE_RESULTS.md](BASELINE_RESULTS.md) for the task, data findings, and current results.
 
+## Current phase: XGBoost and 10-fold validation
+
+From Phase 3 onward, new model comparisons use
+`KFold(n_splits=10, shuffle=True, random_state=42)`. Historical five-fold results,
+fold files, and the baseline notebook remain available under their original IDs.
+Never compare different CV protocols as though they used identical validation sets.
+
+Run the current Ridge/XGBoost round from the project root:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.train --config configs/xgboost_baseline.json
+```
+
+The default training configuration is now `configs/xgboost_baseline.json`.
+Use `--model ridge_99` or `--model xgboost_99` to run only one model. Every invocation
+creates a new experiment ID; do not restart an already running training process.
+An experiment marked `running` may still be active; confirm the process state before
+retrying. This runner writes its completed experiment artifacts after all outer folds.
+
+Ridge keeps the original mean-imputation, missingness-indicator, scaling pipeline
+and five-fold inner alpha search. XGBoost uses exactly 99 original rating columns,
+with zero converted to NaN and native missing-value routing. It adds no indicators,
+user summaries, dates, genres, or other engineered predictors.
+
+The XGBoost search is prespecified in the configuration and source snapshot:
+
+1. Evaluate four anchors (depths 1, 2, 3, 5) and 24 seeded random candidates on
+   the first of three inner folds. Continuous regularization/learning-rate ranges
+   use log-uniform draws; row/column sampling uses uniform draws.
+2. Complete the other two inner folds for the six strongest screening candidates.
+   Select by mean clipped RMSE across those same three folds. Screening is a
+   computational compromise: it can discard a candidate that would win full CV.
+3. Use clipped RMSE for inner early stopping (patience 80). Start with a cap of
+   1,800 rounds and double a reached cap up to 7,200; raise an error if that cap
+   is also exhausted. Record all extensions and best tree counts.
+4. Refit on all 9,000 outer training users using the selected parameters and the
+   median of their three best tree counts. The refit has no evaluation set or
+   early stopping. Predict the untouched 1,000 outer validation users.
+
+The same seed-42 candidate list is considered separately in each outer training
+sample. XGBoost uses CPU histogram trees and one worker for reproducibility.
+Inner early-stopping scores are selection diagnostics; the outer OOF results
+estimate the entire procedure's performance. The median tree-count transfer is
+an explicit practical rule, not a tuned choice based on outer results.
+
+Refresh the new report, then open the new notebook with the project interpreter:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.report_xgboost
+```
+
+See `XGBOOST_RESULTS.md` and `notebooks/03_XGBoost_Baseline.ipynb`. Both load the
+same fixed `outputs/experiments/xgboost_round.json` manifest. The historical
+`baseline_round.json` is unchanged. Reports contain the full ten-fold comparison,
+actual per-fold parameters, clipping effects, and OOF error analysis.
+
+The central ledger retains its original rows and adds columns for folds 6-10;
+these cells are empty for five-fold experiments. The exact pre-expansion CSV is
+backed up as `experiment_log_before_10fold.csv`. Each run's `cv_settings` and
+`cv_id` identify its protocol. XGBoost run folders add `xgboost_search.csv`,
+`inner_folds.csv`, and the actual refit parameters in `hyperparameters.json` and
+`fold_metrics.csv`. All historical run folders remain unchanged.
+
+The existing `--reproduce EXPERIMENT_ID` command runs archived code in an isolated
+output directory, verifies raw and clipped OOF agreement, then appends the result
+to the current ledger. This allows old five-fold code to retain its original schema
+while the central ledger evolves. Only dependency versions recorded by that run
+are required to match; a newly installed unrelated package does not invalidate it.
+A replay repeats the original search and can take as long as the original run.
+
 ## Setup in PyCharm
 
 Open this existing project and select `.venv/bin/python` as its interpreter.
@@ -70,10 +140,10 @@ immutable `round_<first-experiment-id>.json`. To report an older/custom comparis
 PYTHONPATH=src .venv/bin/python -m competition.report --experiments ID_1 ID_2 ID_3 ID_4
 ```
 
-The notebook's first setup cell can likewise provide an explicit list of IDs.
+The notebook's result-loading cell can likewise provide an explicit list of IDs.
 Replays and individual-model runs do not replace the baseline-round pointer.
 
-## Statistical protocol
+## Historical Phase 2 statistical protocol
 
 - Outer validation: `KFold(n_splits=5, shuffle=True, random_state=42)`. The saved
   assignment is shared by all models: 8,000 training and 2,000 validation users per fold.
@@ -152,6 +222,8 @@ report image links point to generated local artifacts.
 - `src/competition/train.py`: pipelines, nested tuning, experiment and replay commands.
 - `src/competition/tracking.py`: run folders, source snapshots, and CSV ledger.
 - `src/competition/report.py`: shared saved-result analysis for notebook and Markdown.
+- `src/competition/xgb_tuning.py`: native-missing XGBoost search and outer-training refit.
+- `src/competition/report_xgboost.py`: Phase 3 analysis using the shared report functions.
 - `src/competition/predict.py`: future bounded submission export, unused in this round.
 - `configs/`: readable experiment settings.
 - `notebooks/`: EDA and baseline learning notebooks.
