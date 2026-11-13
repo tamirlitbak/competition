@@ -88,7 +88,7 @@ All evaluation and selection predictions are clipped to [1,5]. Mean CV RMSE aver
 
 **Interpretation:** each fold compares exactly the same held-out users. Fold variation is descriptive; the overlapping training samples make these ten differences dependent. These results assess the specified search procedures, rather than proving that one model family always wins.
 
-![Performance comparison](outputs/experiments/reports/xgboost_b6546b3e6f72/performance.png)
+![Performance comparison](../outputs/experiments/reports/xgboost_b6546b3e6f72/performance.png)
 
 **Observed:** XGBoost has mean training RMSE 0.721687 and mean validation RMSE 0.758605, a gap of 0.036918. Ridge's corresponding gap is 0.012699.
 
@@ -173,7 +173,7 @@ Anchor depths: 1, 2, 3, 5. The complete anchor settings are included in the save
 | 9 | 25.359054 | 0.825259 | 0.657559 | 82.315056 | 0.000000 | 0.000000 |
 | 10 | 35.545315 | 0.682962 | 0.990249 | 12.362437 | 1.393982 | 0.000000 |
 
-![Tuning diagnostics](outputs/experiments/reports/xgboost_b6546b3e6f72/tuning.png)
+![Tuning diagnostics](../outputs/experiments/reports/xgboost_b6546b3e6f72/tuning.png)
 
 ## Error analysis
 
@@ -189,13 +189,13 @@ Anchor depths: 1, 2, 3, 5. The complete anchor settings are included in the save
 
 **Interpretation:** target-conditioned errors expose rare extremes and remaining compression. A conditional-mean predictor can naturally have less variation than the outcome. These plots are not calibration tests conditional on predicted values and do not justify stretching predictions without an independently validated experiment.
 
-![Errors by actual rating](outputs/experiments/reports/xgboost_b6546b3e6f72/rating_errors.png)
+![Errors by actual rating](../outputs/experiments/reports/xgboost_b6546b3e6f72/rating_errors.png)
 
 **Observed:** XGBoost's Spearman correlation between missing count and absolute OOF error is 0.028. Its highest-error missingness group is 30-99 missing ratings (RMSE 0.8235; n=1,098).
 
 **Limitation:** groups also differ in target composition. This diagnostic does not isolate a causal effect of missingness. Missing count is used only for analysis here; XGBoost receives exactly the 99 original movie columns and learns a default missing-value direction at tree splits.
 
-![Errors by missingness](outputs/experiments/reports/xgboost_b6546b3e6f72/missingness.png)
+![Errors by missingness](../outputs/experiments/reports/xgboost_b6546b3e6f72/missingness.png)
 
 ## Clipping
 

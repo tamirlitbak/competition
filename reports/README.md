@@ -1,0 +1,35 @@
+# Analysis summaries
+
+Read the project summaries in order, or open the latest blending results.
+
+| Stage | Summary | Executed notebook |
+| --- | --- | --- |
+| Exploratory data analysis | [EDA_SUMMARY.md](EDA_SUMMARY.md) | [01_EDA.ipynb](../notebooks/01_EDA.ipynb) |
+| Baselines and five-fold validation | [BASELINE_RESULTS.md](BASELINE_RESULTS.md) | [02_Baseline_Models.ipynb](../notebooks/02_Baseline_Models.ipynb) |
+| XGBoost and ten-fold validation | [XGBOOST_RESULTS.md](XGBOOST_RESULTS.md) | [03_XGBoost_Baseline.ipynb](../notebooks/03_XGBoost_Baseline.ipynb) |
+| User feature engineering | [USER_FEATURE_RESULTS.md](USER_FEATURE_RESULTS.md) | [04_User_Feature_Engineering.ipynb](../notebooks/04_User_Feature_Engineering.ipynb) |
+| Step 1: fixed-weight OOF blending | [BLENDING_RESULTS.md](BLENDING_RESULTS.md) | [05_Ridge_XGBoost_Blending.ipynb](../notebooks/05_Ridge_XGBoost_Blending.ipynb) |
+
+The project [README](../README.md) contains setup and experiment instructions;
+[COMPETITION.md](../COMPETITION.md) remains the competition rules document.
+Commands below run from the repository root and only refresh reports from saved
+results. They do not fit models or create new experiment runs.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.report
+PYTHONPATH=src .venv/bin/python -m competition.report_xgboost
+PYTHONPATH=src .venv/bin/python -m competition.report_user_features
+PYTHONPATH=src .venv/bin/python -m competition.report_blending
+```
+
+Future analysis summaries belong in this directory. Keep each generated summary's
+output path here when adding a reporting module. The EDA summary is maintained
+alongside its notebook rather than through a separate report command.
+
+Charts referenced by these documents live under `outputs/experiments/reports/`;
+image links use `../outputs/` because these summaries are one directory below the
+repository root. Generated outputs remain local and Git-ignored. The executed
+notebooks embed their charts and are tracked by Git.
+
+Historical source snapshots and verification records retain their original paths
+and fingerprints as records of the earlier project layout.

@@ -293,7 +293,7 @@ def write_report(root):
         "## Results",
         markdown_table(comparison),
         notes["performance"],
-        f"![Diversity and fixed weights]({rel}/diversity_and_scores.png)",
+        f"![Diversity and fixed weights](../{rel}/diversity_and_scores.png)",
         "## Question and method",
         "Can different errors make a fixed average useful? We compare the existing ten-fold Ridge with the retuned Phase 4A original-99 XGBoost control. Weights for XGBoost are fixed at 0, 0.25, 0.50, 0.75 and 1. Parents are clipped first; their weighted average is clipped again to [1,5] and never rounded. Thus the blend's prediction_raw column is the bounded-parent average before final clipping, not a blend of unbounded estimator outputs. Training RMSE is not applicable; no blend is fitted.",
         "Parent artifacts, ordered rows, targets, missing counts and exact KFold(10, shuffle=True, random_state=42) assignments are verified. Parent OOF/configuration/metrics hashes are frozen in configs/oof_blending.json. Endpoints reuse existing parent IDs; only the three new interior blends enter the central append-only ledger.",
@@ -306,7 +306,7 @@ def write_report(root):
         notes["errors"],
         "## Paired folds",
         markdown_table(tables["fold_rmse"]),
-        f"![Paired gains]({rel}/paired_folds.png)",
+        f"![Paired gains](../{rel}/paired_folds.png)",
         "## Where models differ",
         markdown_table(tables["rating_errors"]),
         markdown_table(tables["missing_errors"]),
@@ -340,7 +340,9 @@ def write_report(root):
             f"were preserved ({proof['historical_files_checked']} file fingerprints checked). "
             "Evidence: outputs/experiments/oof_blending_verification.json.",
         ]
-    (root / "BLENDING_RESULTS.md").write_text("\n\n".join(pieces) + "\n")
+    report_path = root / "reports" / "BLENDING_RESULTS.md"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text("\n\n".join(pieces) + "\n")
     return destination
 
 

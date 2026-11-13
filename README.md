@@ -1,8 +1,10 @@
 # Netflix rating competition
 
 Predict each user's rating of *Miss Congeniality*. Lower RMSE is better. See
-[COMPETITION.md](COMPETITION.md), [EDA_SUMMARY.md](EDA_SUMMARY.md), and
-[BLENDING_RESULTS.md](BLENDING_RESULTS.md) for the task, data findings, and latest results.
+[COMPETITION.md](COMPETITION.md), [EDA_SUMMARY.md](reports/EDA_SUMMARY.md), and
+[BLENDING_RESULTS.md](reports/BLENDING_RESULTS.md) for the task, data findings, and latest results.
+
+All analysis summaries are collected in [reports/](reports/README.md).
 
 ## Current step: Ridge / XGBoost OOF blending diagnostics
 
@@ -12,7 +14,7 @@ no test data or submissions are used. The five XGBoost weights are 0, 0.25,
 0.50, 0.75 and 1. Selecting a minimum from these OOF scores is exploratory;
 it is not an independently evaluated weight-learning procedure.
 
-Read [BLENDING_RESULTS.md](BLENDING_RESULTS.md) and
+Read [BLENDING_RESULTS.md](reports/BLENDING_RESULTS.md) and
 [05_Ridge_XGBoost_Blending.ipynb](notebooks/05_Ridge_XGBoost_Blending.ipynb).
 Refresh only the report:
 
@@ -41,7 +43,7 @@ baseline is reused, and a newly retuned original-ratings control separates chang
 in tuning from changes in representation. A prespecified full factorial comparison
 adds rating statistics (A), activity/missingness (B), and relative ratings (C),
 retaining the 99 original inputs in every configuration. See
-[USER_FEATURE_RESULTS.md](USER_FEATURE_RESULTS.md) and the executed
+[USER_FEATURE_RESULTS.md](reports/USER_FEATURE_RESULTS.md) and the executed
 [feature-engineering notebook](notebooks/04_User_Feature_Engineering.ipynb).
 
 Run the complete eight-experiment round explicitly:
@@ -146,7 +148,7 @@ Refresh the new report, then open the new notebook with the project interpreter:
 PYTHONPATH=src .venv/bin/python -m competition.report_xgboost
 ```
 
-See `XGBOOST_RESULTS.md` and `notebooks/03_XGBoost_Baseline.ipynb`. Both load the
+See `reports/XGBOOST_RESULTS.md` and `notebooks/03_XGBoost_Baseline.ipynb`. Both load the
 same fixed `outputs/experiments/xgboost_round.json` manifest. The historical
 `baseline_round.json` is unchanged. Reports contain the full ten-fold comparison,
 actual per-fold parameters, clipping effects, and OOF error analysis.
@@ -302,7 +304,7 @@ not a separate experimental implementation.
 Raw data, processed folds, run folders, virtual environments, and IDE settings
 are ignored by Git as before. **Back up local experiment artifacts separately**:
 pushing source code alone does not transfer the ledger, OOF files, or replay archives.
-The executed notebook and `BASELINE_RESULTS.md` provide reviewable result summaries;
+The executed notebook and `reports/BASELINE_RESULTS.md` provide reviewable result summaries;
 report image links point to generated local artifacts.
 
 ## Project structure
@@ -316,6 +318,7 @@ report image links point to generated local artifacts.
 - `src/competition/xgb_tuning.py`: native-missing XGBoost search and outer-training refit.
 - `src/competition/report_xgboost.py`: Phase 3 analysis using the shared report functions.
 - `src/competition/predict.py`: future bounded submission export, unused in this round.
+- `reports/`: EDA and modeling summaries, with an index in `reports/README.md`.
 - `configs/`: readable experiment settings.
 - `notebooks/`: EDA and baseline learning notebooks.
 - `tests/`: synthetic checks of leakage, alignment, scoring, tracking, and replay guards.

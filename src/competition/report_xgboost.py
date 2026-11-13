@@ -270,7 +270,7 @@ def write_phase3_report(root, experiment_ids=None):
         "A five-to-ten-fold score difference also changes training-set size and is not a controlled model comparison.",
         "## Paired ten-fold performance", markdown_table(tables["aggregate_scores"]),
         markdown_table(tables["fold_comparison"]), notes["performance"],
-        f"![Performance comparison]({relative}/performance.png)", notes["overfitting"],
+        f"![Performance comparison](../{relative}/performance.png)", notes["overfitting"],
         "## Tuning results", notes["tuning"], markdown_table(tables["search_effort"]),
         "### Random-search parameter space", markdown_table(tables["search_space"]),
         "Anchor depths: " + ", ".join(str(int(value)) for value in tables["anchor_candidates"]["max_depth"]) +
@@ -280,10 +280,10 @@ def write_phase3_report(root, experiment_ids=None):
             "fold", "candidate_id", "max_depth", "learning_rate", "n_estimators", "mean_inner_rmse"]]),
         "### XGBoost selected regularization and sampling", markdown_table(tables["selected_xgb_parameters"][[
             "fold", "min_child_weight", "subsample", "colsample_bytree", "reg_lambda", "reg_alpha", "gamma"]]),
-        f"![Tuning diagnostics]({relative}/tuning.png)",
+        f"![Tuning diagnostics](../{relative}/tuning.png)",
         "## Error analysis", markdown_table(tables["rating_comparison"]), notes["extremes"],
-        f"![Errors by actual rating]({relative}/rating_errors.png)", notes["missingness"],
-        f"![Errors by missingness]({relative}/missingness.png)",
+        f"![Errors by actual rating](../{relative}/rating_errors.png)", notes["missingness"],
+        f"![Errors by missingness](../{relative}/missingness.png)",
         "## Clipping", markdown_table(tables["clipping"]), notes["clipping"],
         "## Limitations and next experiments",
         "These are outer-CV results, not competition test scores. The instructor's 0.7769 test RMSE is not "
@@ -308,7 +308,8 @@ def write_phase3_report(root, experiment_ids=None):
         "[XGBoost missing-value handling](https://xgboost.readthedocs.io/en/stable/faq.html) and "
         "[Python estimator and early-stopping API](https://xgboost.readthedocs.io/en/stable/python/python_api.html).",
     ]
-    report_path = root / "XGBOOST_RESULTS.md"
+    report_path = root / "reports" / "XGBOOST_RESULTS.md"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n\n".join(sections) + "\n")
     return report_path, destination
 

@@ -32,7 +32,7 @@ Generated from the fixed saved user-feature round. Refresh with `PYTHONPATH=src 
 
 **Observed standalone groups:** A: OOF 0.757993, signed gain -0.000434, 3/10 improved folds; B: OOF 0.758521, signed gain -0.000962, 2/10 improved folds; C: OOF 0.760478, signed gain -0.002919, 2/10 improved folds. A strong marginal association or frequent tree use does not establish incremental value: the original ratings already contain the inputs to these summaries.
 
-![Performance](outputs/experiments/reports/user_d4d369bb4704/performance.png)
+![Performance](../outputs/experiments/reports/user_d4d369bb4704/performance.png)
 
 **Observed:** the strongest engineered configuration has mean training RMSE 0.692553 and mean validation RMSE 0.757822, a gap of 0.065269; the control gap is 0.072329. Training errors are optimistic, including selection by inner validation. A larger gap alone does not prove harmful overfitting; paired held-out errors determine the observed benefit.
 
@@ -181,7 +181,7 @@ in-sample outer-training errors, not an independent score.
 | 9 | 0.720348 | 0.719805 | 0.721794 | 0.721950 | 0.726866 | 0.718997 | 0.720330 | 0.724306 | 0.724384 |
 | 10 | 0.741417 | 0.743823 | 0.742648 | 0.744439 | 0.743175 | 0.744058 | 0.744553 | 0.740961 | 0.743590 |
 
-![Paired differences](outputs/experiments/reports/user_d4d369bb4704/paired_folds.png)
+![Paired differences](../outputs/experiments/reports/user_d4d369bb4704/paired_folds.png)
 
 ## Joint effects of feature groups
 
@@ -200,7 +200,7 @@ in-sample outer-training errors, not an independent score.
 
 **Observed:** 4,000 complete trials and 12,000 trial/fold evaluations were recorded across 80 outer searches. Trial counts range from 48 to 64. There were 3 tree-cap extensions, each requiring an additional fit. Every trial is evaluated on all three inner folds; no trial is selected from a single-fold screen. Cumulative inner minima are optimization diagnostics, not unbiased generalization scores. The control selected depths 3–5 and 193–520 trees; the strongest engineered configuration selected depths 2–5 and 249–655 trees. Control learning rates ranged from 0.02001 to 0.04406. Some control rates are close to the search's lower limit; smaller rates with more trees remain an untested tuning direction, not an established improvement.
 
-![Tuning](outputs/experiments/reports/user_d4d369bb4704/tuning_progress.png)
+![Tuning](../outputs/experiments/reports/user_d4d369bb4704/tuning_progress.png)
 
 ### Selected hyperparameters for every configuration and fold
 
@@ -303,7 +303,7 @@ in-sample outer-training errors, not an independent score.
 
 **Observed:** XGBoost A has OOF RMSE 0.7362 with 0-9 missing ratings (n=3,631), versus 0.8233 with 30-99 missing ratings (n=1,098). The rank correlation between missing count and absolute error is only 0.028; this is a weak individual-level association. Mean targets also differ (3.558 versus 3.740), so cohort RMSE differences are not a causal effect of missingness. The activity-only model's signed gain against the control is -0.000962.
 
-![Subgroup errors](outputs/experiments/reports/user_d4d369bb4704/subgroup_errors.png)
+![Subgroup errors](../outputs/experiments/reports/user_d4d369bb4704/subgroup_errors.png)
 
 | model_name | target | n | rmse | mean_prediction |
 | --- | --- | --- | --- | --- |
@@ -372,7 +372,7 @@ in-sample outer-training errors, not an independent score.
 
 ## How the fitted trees use the features
 
-![Training gains](outputs/experiments/reports/user_d4d369bb4704/gain_groups.png)
+![Training gains](../outputs/experiments/reports/user_d4d369bb4704/gain_groups.png)
 
 ### Most-used features in the strongest engineered configuration
 

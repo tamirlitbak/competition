@@ -32,7 +32,7 @@ Ridge inner CV: `{"n_splits": 5, "random_state": 42, "shuffle": true}`. Saved se
 
 **Observed:** Ridge Regression (99 Movies) has the lowest overall OOF RMSE, **0.761060**. Its advantage over the next model is 0.002292 RMSE. These are held-out predictions from the specified outer splits, not a score on the competition test set. Choosing the winner among these results adds model-selection uncertainty.
 
-![Model comparison](outputs/experiments/reports/8b7d4696b438/performance.png)
+![Model comparison](../outputs/experiments/reports/8b7d4696b438/performance.png)
 
 **Observed:** the leading model's mean validation-minus-training RMSE is 0.014453. Training RMSE averages predictions on the five outer training sets after fitting (and, for Ridge, tuning); it is an optimistic in-sample diagnostic, not a generalization estimate or a full-data model score. A gap reflects fitting flexibility and sample size; its presence alone does not prove harmful overfitting.
 
@@ -48,7 +48,7 @@ Ridge inner CV: `{"n_splits": 5, "random_state": 42, "shuffle": true}`. Saved se
 
 **Observed:** Ridge selected outer-fold alpha values 1778.28, 1778.28, 1778.28, 1778.28, 1778.28. Each alpha was selected using only the corresponding outer training users. The curves show mean inner-fold clipped RMSE; they are not additional outer performance estimates. The saved inner-search SD follows scikit-learn's population convention (ddof=0), while the reported outer-fold SD uses ddof=1. The five selected values describe a tuning procedure, not a single final alpha for deployment. A later full-data fit should repeat the same inner search on all training users.
 
-![Inner Ridge search](outputs/experiments/reports/8b7d4696b438/ridge_search.png)
+![Inner Ridge search](../outputs/experiments/reports/8b7d4696b438/ridge_search.png)
 
 ## Clipping
 
@@ -79,13 +79,13 @@ Ridge inner CV: `{"n_splits": 5, "random_state": 42, "shuffle": true}`. Saved se
 
 **Interpretation:** predictions have less spread than observed outcomes, with residual error at the extremes. Squared-error regression estimates a conditional mean, which can have smaller variance than the outcome. This target-conditioned view is not a calibration test conditional on predicted values, and it does not justify stretching predictions or balancing target classes without new validation.
 
-![Errors by rating](outputs/experiments/reports/8b7d4696b438/rating_errors.png)
+![Errors by rating](../outputs/experiments/reports/8b7d4696b438/rating_errors.png)
 
 **Observed:** for Ridge Regression (99 Movies), the Spearman correlation between missing-rating count and absolute OOF error is 0.036. The highest-error missingness bin is 30-99 missing movies (RMSE 0.8293; n=1,098).
 
 **Limitation:** group sizes and target composition differ. This association cannot establish that missingness causes error or that a new missingness feature will improve the model. The existing indicators already encode which movies are missing, while these bins summarize only how many.
 
-![Errors by missingness](outputs/experiments/reports/8b7d4696b438/missingness_errors.png)
+![Errors by missingness](../outputs/experiments/reports/8b7d4696b438/missingness_errors.png)
 
 ## Limitations and next steps
 

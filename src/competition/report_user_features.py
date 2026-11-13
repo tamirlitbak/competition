@@ -714,7 +714,7 @@ def write_user_report(root):
         markdown_table(gains),
         notes["performance"],
         notes["groups"],
-        f"![Performance]({relative}/performance.png)",
+        f"![Performance](../{relative}/performance.png)",
         notes["overfit"],
         "## Feature definitions and statistical rationale",
         FEATURE_METHODS,
@@ -727,19 +727,19 @@ def write_user_report(root):
         "```json\n" + json.dumps(settings, indent=2) + "\n```",
         "## Paired outer-fold comparison",
         markdown_table(tables["fold_rmse"]),
-        f"![Paired differences]({relative}/paired_folds.png)",
+        f"![Paired differences](../{relative}/paired_folds.png)",
         "## Joint effects of feature groups",
         markdown_table(tables["interactions"].iloc[:, :4]),
         notes["interactions"],
         "## Tuning",
         notes["tuning"],
-        f"![Tuning]({relative}/tuning_progress.png)",
+        f"![Tuning](../{relative}/tuning_progress.png)",
         "### Selected hyperparameters for every configuration and fold",
         markdown_table(tables["selected_parameters"]),
         "## Error analysis",
         notes["errors"],
         notes["missingness"],
-        f"![Subgroup errors]({relative}/subgroup_errors.png)",
+        f"![Subgroup errors](../{relative}/subgroup_errors.png)",
         markdown_table(
             tables["rating_errors"][
                 ["model_name", "target", "n", "rmse", "mean_prediction"]
@@ -757,7 +757,7 @@ def write_user_report(root):
             .sort_values(["model_name", "missing_group"])
         ),
         "## How the fitted trees use the features",
-        f"![Training gains]({relative}/gain_groups.png)",
+        f"![Training gains](../{relative}/gain_groups.png)",
         "### Most-used features in the strongest engineered configuration",
         markdown_table(top_gain[["feature", "movie_title", "gain_share"]]),
         notes["feature_use"],
@@ -791,7 +791,9 @@ def write_user_report(root):
         "[Optuna reproducibility guidance](https://optuna.readthedocs.io/en/v4.2.0/faq.html#how-can-i-obtain-reproducible-optimization-results) "
         "supports seeded sequential studies; independent outer-fold processes do not share study state.",
     ]
-    (root / "USER_FEATURE_RESULTS.md").write_text("\n\n".join(sections) + "\n")
+    report_path = root / "reports" / "USER_FEATURE_RESULTS.md"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text("\n\n".join(sections) + "\n")
     return destination
 
 

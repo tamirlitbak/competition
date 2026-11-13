@@ -398,14 +398,14 @@ def write_report(root, experiment_ids=None):
         "RMSE. All predictions are clipped to [1, 5], with raw values retained.",
         "## Model specifications", markdown_table(tables["details"]),
         "## Performance", markdown_table(tables["scores"]), notes["performance"],
-        f"![Model comparison]({relative_dir}/performance.png)", notes["training"],
+        f"![Model comparison](../{relative_dir}/performance.png)", notes["training"],
         "## Ridge tuning", markdown_table(tables["alphas"]), notes["ridge"],
-        f"![Inner Ridge search]({relative_dir}/ridge_search.png)",
+        f"![Inner Ridge search](../{relative_dir}/ridge_search.png)",
         "## Clipping", markdown_table(tables["clipping"]), notes["clipping"],
         "## Paired fold improvements", markdown_table(tables["paired_comparisons"]), notes["folds"],
         "## Initial error analysis", notes["ratings"],
-        f"![Errors by rating]({relative_dir}/rating_errors.png)",
-        notes["missingness"], f"![Errors by missingness]({relative_dir}/missingness_errors.png)",
+        f"![Errors by rating](../{relative_dir}/rating_errors.png)",
+        notes["missingness"], f"![Errors by missingness](../{relative_dir}/missingness_errors.png)",
         "## Limitations and next steps",
         "The instructor's **0.7769** is a competition **test-set** RMSE and is not directly comparable to these CV "
         "scores. No claim about beating that test benchmark is supported here. The earlier target-aware EDA used all "
@@ -426,7 +426,8 @@ def write_report(root, experiment_ids=None):
         "[SimpleImputer](https://scikit-learn.org/stable/modules/generated/sklearn.impute.SimpleImputer.html), and "
         "[nested cross-validation](https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html) documentation.",
     ]
-    destination = root / "BASELINE_RESULTS.md"
+    destination = root / "reports" / "BASELINE_RESULTS.md"
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text("\n\n".join(text) + "\n")
     return destination, report_dir
 

@@ -14,7 +14,7 @@ Predicting the 1–5 Miss Congeniality rating. This step reuses 10,000 saved tra
 
 **Observed exploratory minimum:** OOF blend: 50% Ridge + 50% XGBoost, OOF RMSE **0.755925**, a reduction of 0.001634 against the retuned XGBoost control; 8/10 paired folds improve. All five weights were specified before this analysis. Selecting the minimum among them still uses the evaluation labels, so its score is exploratory rather than an unbiased estimate of an optimized blending procedure. The next lowest score is 0.756026 at XGBoost weight 0.75, only 0.000101 higher; it improves 9/10 folds. Both are provisional candidates.
 
-![Diversity and fixed weights](outputs/experiments/reports/blend_4c8950b9b021/diversity_and_scores.png)
+![Diversity and fixed weights](../outputs/experiments/reports/blend_4c8950b9b021/diversity_and_scores.png)
 
 ## Question and method
 
@@ -53,7 +53,7 @@ Parent artifacts, ordered rows, targets, missing counts and exact KFold(10, shuf
 | 9 | 0.728929 | 0.724464 | 0.721445 | 0.719889 | 0.719805 |
 | 10 | 0.743450 | 0.741569 | 0.741004 | 0.741756 | 0.743823 |
 
-![Paired gains](outputs/experiments/reports/blend_4c8950b9b021/paired_folds.png)
+![Paired gains](../outputs/experiments/reports/blend_4c8950b9b021/paired_folds.png)
 
 ## Where models differ
 
