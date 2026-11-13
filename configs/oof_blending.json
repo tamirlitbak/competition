@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "parents": {
+    "ridge": {
+      "experiment_id": "20261111T181708073732Z_ridge_99_12659ee5",
+      "artifact_hashes": {
+        "oof_predictions.csv": "433c735d711372bf3a798cb92b91c4678b8657ab6110cfe761a685a1e9d3bc59",
+        "config.json": "1b793a066c712c54108b78cd1cc83111beddfe31113e7906a45c22018ce9a80b",
+        "metrics.json": "d1fab1888d320de3f3f7b4739bbdac436e1be3a70c8399ff10d2b97242f31f62",
+        "metadata.json": "0fcf8eadd9e8e1fe0655264de99affaa1d6046e78107eceff1a5ed349415628c",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+      }
+    },
+    "xgboost": {
+      "experiment_id": "20261112T181459335879Z_xgb_user_control_3b37671f",
+      "artifact_hashes": {
+        "oof_predictions.csv": "c4066fd4d2ae44a168209460fb69a0cf9402ba97e4bbce99185283f325df415b",
+        "config.json": "0782825e7f5201b45db54e33cb35631a3774457474de91732237ff778df73432",
+        "metrics.json": "0f2f2564271d8458ba99e93180379c9837100c07017e99dc1427203fcd97a12e",
+        "metadata.json": "b289b6e132abcf433d587124ef4906348c050e13b14f40fb153554e78b80b812",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+      }
+    }
+  },
+  "xgboost_weights": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "prediction_policy": "weighted average of saved clipped parent predictions, followed by [1,5] clipping",
+  "evaluation_scope": "exploratory_existing_oof; selecting the minimum reuses evaluation labels",
+  "training_budget_minutes": 0
+}

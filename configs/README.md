@@ -43,3 +43,11 @@ and tree caps are explicit. The extension trigger depends only on inner scores.
 `outer_workers=6` parallelizes independent outer folds, not adaptive trials within
 a shared study. Folds and study seeds remain fixed. Completed outer-fold checkpoints
 support `--resume`; full archive replay remains available through `--reproduce`.
+
+## Step 1: OOF blending
+
+`oof_blending.json` freezes the existing ten-fold Ridge and retuned XGBoost parent
+IDs and artifact hashes, plus the five fixed XGBoost weights. Run it through
+`competition.blending`, not `competition.train --config`. No model is fitted.
+The best observed weight remains exploratory. Full archived replay of one
+registered interior blend uses `competition.train --reproduce ID`.

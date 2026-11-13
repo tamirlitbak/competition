@@ -361,7 +361,19 @@ def reproduce_experiment(root: Path, experiment_id: str):
         replay_outputs = replay_root / "outputs/experiments"
         replay_outputs.mkdir(parents=True)
         (replay_outputs / experiment_id).symlink_to(folder, target_is_directory=True)
-        subprocess.run([sys.executable, "-m", "competition.train", "--root", str(replay_root),
+        replay_module = "competition.train"
+        if metadata.get("model", {}).get("type") == "oof_blend":
+            # Derived OOF runs replay averages only. Link their frozen parents into
+            # the isolated output root; no estimator or hyperparameter search runs.
+            replay_module = "competition.blending"
+            saved_config = json.loads((folder / "config.json").read_text())
+            for parent in saved_config["parents"].values():
+                parent_id = parent["experiment_id"]
+                if Path(parent_id).name != parent_id:
+                    raise ValueError("Invalid parent experiment ID")
+                (replay_outputs / parent_id).symlink_to(
+                    root / "outputs/experiments" / parent_id, target_is_directory=True)
+        subprocess.run([sys.executable, "-m", replay_module, "--root", str(replay_root),
                         "--config", str(folder / "config.json"),
                         "--reproduction-of", experiment_id], env=environment, check=True)
         with (replay_outputs / "experiment_log.csv").open() as handle:

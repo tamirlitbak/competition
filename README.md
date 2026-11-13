@@ -2,9 +2,38 @@
 
 Predict each user's rating of *Miss Congeniality*. Lower RMSE is better. See
 [COMPETITION.md](COMPETITION.md), [EDA_SUMMARY.md](EDA_SUMMARY.md), and
-[USER_FEATURE_RESULTS.md](USER_FEATURE_RESULTS.md) for the task, data findings, and latest results.
+[BLENDING_RESULTS.md](BLENDING_RESULTS.md) for the task, data findings, and latest results.
 
-## Current phase: user feature engineering (Phase 4A)
+## Current step: Ridge / XGBoost OOF blending diagnostics
+
+Phase 4A is committed. Step 1 compares fixed averages of the existing ten-fold
+Ridge and retuned original-99 XGBoost predictions. No estimator is trained and
+no test data or submissions are used. The five XGBoost weights are 0, 0.25,
+0.50, 0.75 and 1. Selecting a minimum from these OOF scores is exploratory;
+it is not an independently evaluated weight-learning procedure.
+
+Read [BLENDING_RESULTS.md](BLENDING_RESULTS.md) and
+[05_Ridge_XGBoost_Blending.ipynb](notebooks/05_Ridge_XGBoost_Blending.ipynb).
+Refresh only the report:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.report_blending
+```
+
+To create new derived experiments without fitting any models:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.blending --config configs/oof_blending.json
+```
+
+Only the three interior weights create new run IDs; endpoints reuse the parents.
+The fixed manifest is `outputs/experiments/oof_blending_round.json`. Parent hashes,
+weights, code/environment, fold scores and OOF values use the existing tracking
+system. The existing `competition.train --reproduce ID` command replays a blend
+from its archived code and frozen parent files, without refitting either parent.
+Temporal feature design is the next separately authorized step.
+
+## Phase 4A: user feature engineering
 
 The competition objective is test RMSE below 0.74. Local OOF scores guide development;
 no test predictions or submissions are produced in this phase. The original Phase 3

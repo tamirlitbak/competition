@@ -20,3 +20,10 @@ Phase 4A adds `user_features_round.json`, ordered `feature_columns.json`,
 the eight new procedures share the same external CV ID. Full tables and five figures
 are generated under `experiments/reports/user_<round-hash>/`. These local artifacts
 remain Git-ignored and require separate backup, including for interrupted-run resume.
+
+Step 1 adds `oof_blending_round.json` and three derived fixed-weight experiments
+of type `oof_blend`. Each stores source/environment, parent fingerprints, weights,
+fold scores and row-aligned OOF. Training RMSE is empty because no estimator is
+fitted. Reports live under `experiments/reports/blend_<comparison-hash>/`.
+Endpoints reuse existing parent runs; archived blend replay creates a new ID and
+checks OOF agreement without refitting parents. The minimum score is exploratory.
