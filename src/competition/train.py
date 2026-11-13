@@ -134,82 +134,119 @@ def tune_ridge(pipeline: Pipeline, features, target, inner_cv: dict, settings: d
     return fitted, alpha, history, inner_splits
 
 
-def evaluate_model(features, target, missing_counts, assignments, config: dict):
-    """Fill each original row once, using a model that did not train on that row."""
+def evaluate_model(features, target, missing_counts, assignments, config: dict, checkpoint_dir=None):
+    """Evaluate shared outer folds, optionally reusing completed, hashed checkpoints.
+
+    Independent outer folds may run in separate processes. Each inner Optuna study
+    and XGBoost fit remains sequential, so scheduling does not change trial order.
+    """
+    from joblib import Parallel, delayed
     if len(features) != len(target) or len(assignments) != len(target):
         raise ValueError("Features, target, and saved assignments must align")
-    if (not np.array_equal(assignments["row_id"], np.arange(len(target)))
-            or not np.array_equal(assignments["source_row"], np.arange(1, len(target) + 1))):
-        raise ValueError("Saved assignments must retain original row order")
-    if not np.array_equal(np.sort(assignments["fold"].unique()),
-                          np.arange(1, config["cv"]["n_splits"] + 1)):
-        raise ValueError("Unexpected validation fold labels")
-    template = build_pipeline(config["model"])
-    predictions = np.full(len(target), np.nan)
-    write_count = np.zeros(len(target), dtype=int)
-    fold_metrics, search_results, inner_assignments = [], [], []
-    for fold in sorted(assignments["fold"].unique()):
-        valid_rows = np.flatnonzero(assignments["fold"].to_numpy() == fold)
-        train_rows = np.flatnonzero(assignments["fold"].to_numpy() != fold)
-        x_train, x_valid = features.iloc[train_rows], features.iloc[valid_rows]
-        y_train, y_valid = target[train_rows], target[valid_rows]
-        alpha = None
-        chosen_params = None
-        if config["model"]["type"] == "ridge":
-            fitted, alpha, search, inner_splits = tune_ridge(
-                template, x_train, y_train, config["inner_cv"], config["ridge_search"])
+    if (not np.array_equal(assignments.row_id, np.arange(len(target)))
+            or not np.array_equal(assignments.source_row, np.arange(1, len(target)+1))):
+        raise ValueError("Assignments must retain original row order")
+    n_folds = config["cv"]["n_splits"]
+    if not np.array_equal(np.sort(assignments.fold.unique()), np.arange(1, n_folds+1)):
+        raise ValueError("Unexpected fold labels")
+
+    def run_fold(fold):
+        valid = np.flatnonzero(assignments.fold.to_numpy() == fold)
+        training = np.flatnonzero(assignments.fold.to_numpy() != fold)
+        checkpoint = Path(checkpoint_dir) / f"fold_{fold}" if checkpoint_dir else None
+        if checkpoint and (checkpoint / "complete.json").exists():
+            hashes = json.loads((checkpoint / "complete.json").read_text())
+            if not all(file_hash(checkpoint / name) == digest for name, digest in hashes.items()):
+                raise ValueError("Fold checkpoint changed")
+            saved = pd.read_csv(checkpoint / "predictions.csv", float_precision="round_trip")
+            if not np.array_equal(saved.row_id, valid):
+                raise ValueError("Checkpoint validation positions changed")
+            record = json.loads((checkpoint / "metrics.json").read_text())
+            search = pd.read_csv(checkpoint / "search.csv") if (checkpoint / "search.csv").exists() else None
+            inner = pd.read_csv(checkpoint / "inner.csv") if search is not None else None
+            gain = pd.read_csv(checkpoint / "gain.csv") if (checkpoint / "gain.csv").exists() else None
+            print(f"Reuse completed fold {fold}", flush=True)
+            return valid, saved.prediction_raw.to_numpy(), record, search, inner, gain
+        x_train, x_valid = features.iloc[training], features.iloc[valid]
+        y_train, y_valid = target[training], target[valid]
+        alpha, params, search, inner, gain = None, None, None, None, None
+        with threadpool_limits(limits=1):
+            template = build_pipeline(config["model"])
+            if config["model"]["type"] == "ridge":
+                fitted, alpha, search, splits = tune_ridge(template, x_train, y_train,
+                                                           config["inner_cv"], config["ridge_search"])
+                inner = pd.concat([pd.DataFrame({"inner_fold": i, "row_id": training[v]})
+                                   for i, (_, v) in enumerate(splits, 1)], ignore_index=True)
+            elif config["model"]["type"] == "xgboost":
+                if config["xgboost_search"].get("method") == "optuna":
+                    from competition.xgb_optuna import tune_optuna as tuner
+                else:
+                    from competition.xgb_tuning import tune_xgboost as tuner
+                fitted, params, search, inner = tuner(x_train, y_train, config["xgboost_search"])
+                inner["row_id"] = training[inner.row_id.to_numpy()]
+                scores = fitted.get_booster().get_score(importance_type="total_gain")
+                gain = pd.DataFrame({"feature": features.columns,
+                                     "total_gain": [scores.get(name, 0.0) for name in features.columns],
+                                     "outer_fold": int(fold)})
+            else:
+                fitted = clone(template).fit(x_train, y_train)
+            raw_valid, raw_train = fitted.predict(x_valid), fitted.predict(x_train)
+        record = {"fold": int(fold), "n_train": len(training), "n_valid": len(valid),
+                  "rmse": clipped_rmse(y_valid, raw_valid), "raw_rmse": rmse(y_valid, raw_valid),
+                  "training_rmse": clipped_rmse(y_train, raw_train),
+                  "raw_training_rmse": rmse(y_train, raw_train), "alpha": alpha,
+                  "n_clipped": int(np.count_nonzero(raw_valid != clip_predictions(raw_valid)))}
+        if params is not None:
+            record["hyperparameters_json"] = json.dumps(params, sort_keys=True)
+        if search is not None:
             search.insert(0, "outer_fold", int(fold))
-            search_results.append(search)
-            for inner_fold, (_, inner_valid) in enumerate(inner_splits, start=1):
-                inner_assignments.append(pd.DataFrame({
-                    "outer_fold": int(fold), "inner_fold": inner_fold,
-                    "row_id": train_rows[inner_valid], "source_row": train_rows[inner_valid] + 1}))
-        elif config["model"]["type"] == "xgboost":
-            from competition.xgb_tuning import tune_xgboost
-            fitted, chosen_params, search, local_assignments = tune_xgboost(
-                x_train, y_train, config["xgboost_search"])
-            search.insert(0, "outer_fold", int(fold))
-            search_results.append(search)
-            local_assignments["row_id"] = train_rows[local_assignments["row_id"].to_numpy()]
-            local_assignments["source_row"] = local_assignments["row_id"] + 1
-            local_assignments.insert(0, "outer_fold", int(fold))
-            inner_assignments.append(local_assignments)
-        else:
-            fitted = clone(template).fit(x_train, y_train)
-        raw_valid = fitted.predict(x_valid)
-        raw_train = fitted.predict(x_train)
-        valid_prediction, train_prediction = clip_predictions(raw_valid), clip_predictions(raw_train)
-        if np.any(write_count[valid_rows] != 0):
-            raise ValueError("Attempted to overwrite OOF rows")
-        predictions[valid_rows] = raw_valid
-        write_count[valid_rows] += 1
-        record = {"fold": int(fold), "n_train": len(train_rows), "n_valid": len(valid_rows),
-                  "rmse": rmse(y_valid, valid_prediction), "raw_rmse": rmse(y_valid, raw_valid),
-                  "training_rmse": rmse(y_train, train_prediction),
-                  "raw_training_rmse": rmse(y_train, raw_train),
-                  "n_clipped": int(np.count_nonzero(raw_valid != valid_prediction)), "alpha": alpha}
-        if chosen_params is not None:
-            record["hyperparameters_json"] = json.dumps(chosen_params, sort_keys=True)
-        fold_metrics.append(record)
-        print(f"{config['model']['key']}: fold {fold}, RMSE={record['rmse']:.6f}, alpha={alpha}", flush=True)
-    if not np.all(write_count == 1):
-        raise ValueError("Each user must receive exactly one OOF prediction")
+            inner["source_row"] = inner.row_id + 1
+            inner.insert(0, "outer_fold", int(fold))
+        if checkpoint:
+            checkpoint.mkdir(parents=True, exist_ok=True)
+            pd.DataFrame({"row_id": valid, "prediction_raw": raw_valid}).to_csv(
+                checkpoint / "predictions.csv", index=False, float_format="%.17g")
+            write_json(checkpoint / "metrics.json", record)
+            if search is not None:
+                search.to_csv(checkpoint / "search.csv", index=False)
+                inner.to_csv(checkpoint / "inner.csv", index=False)
+            if gain is not None:
+                gain.to_csv(checkpoint / "gain.csv", index=False)
+            write_json(checkpoint / "complete.json", {
+                path.name: file_hash(path) for path in checkpoint.iterdir() if path.name != "complete.json"})
+        print(f"{config['model']['key']}: completed fold {fold}, RMSE={record['rmse']:.6f}", flush=True)
+        return valid, raw_valid, record, search, inner, gain
+
+    outcomes = Parallel(n_jobs=config.get("outer_workers", 1), backend="loky")(
+        delayed(run_fold)(fold) for fold in range(1, n_folds+1))
+    predictions, counts = np.full(len(target), np.nan), np.zeros(len(target), dtype=int)
+    records, searches, inners, gains = [], [], [], []
+    for valid, raw, record, search, inner, gain in outcomes:
+        predictions[valid] = raw
+        counts[valid] += 1
+        records.append(record)
+        if search is not None:
+            searches.append(search)
+            inners.append(inner)
+        if gain is not None:
+            gains.append(gain)
+    if not np.all(counts == 1):
+        raise ValueError("Every row must receive exactly one OOF prediction")
+    if checkpoint_dir and gains:
+        pd.concat(gains, ignore_index=True).to_csv(Path(checkpoint_dir).parent / "feature_gain.csv", index=False)
     bounded = clip_predictions(predictions)
     oof = assignments.copy()
     oof["target"], oof["prediction_raw"], oof["prediction"] = target, predictions, bounded
     oof["n_missing"] = np.asarray(missing_counts)
-    folds = pd.DataFrame(fold_metrics)
-    metrics = {"mean_cv_rmse": float(folds["rmse"].mean()),
-               "std_cv_rmse": float(folds["rmse"].std(ddof=1)),
-               "overall_oof_rmse": rmse(target, bounded),
-               "training_rmse": float(folds["training_rmse"].mean()),
+    folds = pd.DataFrame(records)
+    metrics = {"mean_cv_rmse": float(folds.rmse.mean()), "std_cv_rmse": float(folds.rmse.std(ddof=1)),
+               "overall_oof_rmse": rmse(target, bounded), "training_rmse": float(folds.training_rmse.mean()),
                "raw_oof_rmse": rmse(target, predictions),
-               "n_clipped": int(np.count_nonzero(predictions != bounded)),
-               "n_rows": len(target), "std_ddof": 1}
-    return oof, folds, metrics, search_results, inner_assignments
+               "n_clipped": int(np.count_nonzero(predictions != bounded)), "n_rows": len(target), "std_ddof": 1}
+    return oof, folds, metrics, searches, inners
 
 
-def run_experiment(root: Path, config: dict, reproduction_of=None) -> str:
+def run_experiment(root: Path, config: dict, reproduction_of=None, resume_id=None) -> str:
     """Run one model and register it only after its artifacts are safely saved."""
     ratings, target, hashes = load_training_data(root)
     if (config["cv"].get("n_splits") not in (5, 10)
@@ -219,10 +256,23 @@ def run_experiment(root: Path, config: dict, reproduction_of=None) -> str:
     selected = select_features(ratings, config["model"]["features"])
     start = time.perf_counter()
     with threadpool_limits(limits=1):
-        folder, metadata = start_experiment(root, config, cv_id, hashes, reproduction_of)
+        if resume_id:
+            folder = root / "outputs/experiments" / resume_id
+            metadata = json.loads((folder / "metadata.json").read_text())
+            if metadata["status"] == "complete":
+                raise ValueError("A completed experiment must not be resumed")
+            if metadata["data_hashes"] != hashes or json.loads((folder / "config.json").read_text()) != config:
+                raise ValueError("Resume configuration or training inputs changed")
+            source_root = Path(__file__).resolve().parents[2]
+            if any(file_hash(source_root / name) != digest for name, digest in metadata["source_hashes"].items()):
+                raise ValueError("Resume must use the exact archived source")
+            metadata["status"] = "running"
+        else:
+            folder, metadata = start_experiment(root, config, cv_id, hashes, reproduction_of)
+        write_json(folder / "feature_columns.json", list(selected.columns))
         try:
             oof, folds, metrics, searches, inner = evaluate_model(
-                selected, target, ratings.isna().sum(axis=1), assignments, config)
+                selected, target, ratings.isna().sum(axis=1), assignments, config, folder / "folds")
             oof.to_csv(folder / "oof_predictions.csv", index=False, float_format="%.17g")
             folds.to_csv(folder / "fold_metrics.csv", index=False, float_format="%.17g")
             assignments.to_csv(folder / "outer_folds.csv", index=False)
@@ -249,7 +299,7 @@ def run_experiment(root: Path, config: dict, reproduction_of=None) -> str:
                 raise ValueError("A training input changed during the experiment")
             write_json(folder / "metrics.json", metrics)
             write_json(folder / "hyperparameters.json", hyperparameters)
-            metadata.update({"status": "complete", "elapsed_seconds": time.perf_counter() - start,
+            metadata.update({"status": "complete", "elapsed_seconds": metadata.get("elapsed_seconds", 0.0) + time.perf_counter() - start,
                              "hyperparameters": hyperparameters,
                              "pipeline": repr(build_pipeline(config["model"]))})
             write_json(folder / "metadata.json", metadata)
@@ -327,15 +377,50 @@ def reproduce_experiment(root: Path, experiment_id: str):
         print(f"Replay verified and registered: {replay_id}", flush=True)
 
 
+def resume_experiment(root, experiment_id):
+    """Resume using the saved code, rather than a possibly edited working tree."""
+    if Path(experiment_id).name != experiment_id:
+        raise ValueError("Pass an experiment ID, not a path")
+    folder = root / "outputs/experiments" / experiment_id
+    metadata = json.loads((folder / "metadata.json").read_text())
+    current = environment_info()
+    if current["python"] != metadata["environment"]["python"] or any(
+            current["packages"].get(name) != version
+            for name, version in metadata["environment"]["packages"].items()):
+        raise ValueError("Restore the recorded environment before resuming")
+    if file_hash(folder / "config.json") != metadata["config_hash"]:
+        raise ValueError("Saved configuration changed")
+    with tempfile.TemporaryDirectory(prefix="competition-resume-") as temporary:
+        source = Path(temporary)
+        with zipfile.ZipFile(folder / "source_snapshot.zip") as archive:
+            if any(Path(name).is_absolute() or ".." in Path(name).parts for name in archive.namelist()):
+                raise ValueError("Invalid archive path")
+            archive.extractall(source)
+        environment = os.environ.copy()
+        environment["PYTHONPATH"] = str(source / "src")
+        subprocess.run([sys.executable, "-m", "competition.train", "--root", str(root),
+                        "--resume-local", experiment_id], env=environment, check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--config", type=Path, default=Path("configs/xgboost_baseline.json"))
     parser.add_argument("--model", help="Run one configured model key")
+    parser.add_argument("--resume", help="Resume incomplete outer folds using archived source")
+    parser.add_argument("--resume-local", help=argparse.SUPPRESS)
     parser.add_argument("--reproduce", help="Replay an experiment using its archived code and settings")
     parser.add_argument("--reproduction-of", help=argparse.SUPPRESS)
     args = parser.parse_args()
     root = args.root.resolve()
+    if args.resume:
+        resume_experiment(root, args.resume)
+        return
+    if args.resume_local:
+        folder = root / "outputs/experiments" / args.resume_local
+        config = json.loads((folder / "config.json").read_text())
+        run_experiment(root, config, resume_id=args.resume_local)
+        return
     if args.reproduce:
         reproduce_experiment(root, args.reproduce)
         return

@@ -1,0 +1,150 @@
+{
+  "schema_version": 3,
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "inner_cv": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "ridge_search": {
+    "alpha_grid": [
+      0.0001,
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0,
+      10000.0,
+      100000.0,
+      1000000.0
+    ],
+    "refine_points": 9
+  },
+  "models": [
+    {
+      "key": "xgb_user_control",
+      "name": "XGBoost retuned control",
+      "type": "xgboost",
+      "features": "all_99",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "xgb_user_a",
+      "name": "XGBoost A",
+      "type": "xgboost",
+      "features": "user_a",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "xgb_user_b",
+      "name": "XGBoost B",
+      "type": "xgboost",
+      "features": "user_b",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "xgb_user_c",
+      "name": "XGBoost C",
+      "type": "xgboost",
+      "features": "user_c",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "xgb_user_ab",
+      "name": "XGBoost AB",
+      "type": "xgboost",
+      "features": "user_ab",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "xgb_user_ac",
+      "name": "XGBoost AC",
+      "type": "xgboost",
+      "features": "user_ac",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "xgb_user_bc",
+      "name": "XGBoost BC",
+      "type": "xgboost",
+      "features": "user_bc",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "xgb_user_abc",
+      "name": "XGBoost ABC",
+      "type": "xgboost",
+      "features": "user_abc",
+      "preprocessing": "native_missing"
+    }
+  ],
+  "round_manifest": "user_features_round.json",
+  "xgboost_search": {
+    "method": "optuna",
+    "random_state": 42,
+    "inner_cv": {
+      "n_splits": 3,
+      "shuffle": true,
+      "random_state": 42
+    },
+    "n_trials": 48,
+    "n_startup_trials": 16,
+    "extension_trials": 16,
+    "max_trials": 80,
+    "extension_min_improvement": 0.001,
+    "max_rounds": 2400,
+    "max_rounds_limit": 9600,
+    "early_stopping_rounds": 100,
+    "parameter_ranges": {
+      "max_depth": [
+        1,
+        6
+      ],
+      "learning_rate": [
+        0.02,
+        0.15
+      ],
+      "min_child_weight": [
+        1,
+        100
+      ],
+      "subsample": [
+        0.6,
+        1.0
+      ],
+      "colsample_bytree": [
+        0.6,
+        1.0
+      ],
+      "reg_lambda": [
+        0.05,
+        200
+      ],
+      "reg_alpha": [
+        0.0,
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        5.0,
+        15.0
+      ],
+      "gamma": [
+        0.0,
+        0.001,
+        0.01,
+        0.1,
+        0.5,
+        2.0
+      ]
+    }
+  },
+  "outer_workers": 6,
+  "comparison_baseline": "20261111T181727525596Z_xgboost_99_a866131d"
+}

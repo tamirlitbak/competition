@@ -19,7 +19,7 @@ import pandas as pd
 from threadpoolctl import threadpool_info
 
 
-ENV_PACKAGES = ["numpy", "pandas", "scipy", "scikit-learn", "joblib", "threadpoolctl", "xgboost"]
+ENV_PACKAGES = ["numpy", "pandas", "scipy", "scikit-learn", "joblib", "threadpoolctl", "xgboost", "optuna"]
 
 
 def write_json(path: Path, content):

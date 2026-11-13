@@ -25,3 +25,21 @@ XGBoost uses `features=all_99` and `preprocessing=native_missing`. Search ranges
 seeds, finalist count, patience, and round-cap limits are recorded in
 `xgboost_search`. The four fixed anchor candidates are defined in
 `src/competition/xgb_tuning.py` and preserved in every source snapshot.
+
+
+## Phase 4A
+
+`user_features.json` specifies eight experiments: an equally retuned no-engineering
+control, A, B, C, AB, AC, BC and ABC. The historical baseline ID is recorded under
+`comparison_baseline`. Features `user_a` through `user_abc` append deterministic,
+row-local summaries to the original ratings. A has ten rating summaries, B three
+affine-equivalent activity representations, and C 198 centered rating columns.
+Exact definitions are in `src/competition/user_features.py` and the results report.
+
+`xgboost_search.method=optuna` selects the new tuner while the Phase 3 configuration
+keeps its original implementation. Every trial scores all three inner folds. Search
+ranges, TPE startup size, total/maximum trials, extension rule, early-stopping patience,
+and tree caps are explicit. The extension trigger depends only on inner scores.
+`outer_workers=6` parallelizes independent outer folds, not adaptive trials within
+a shared study. Folds and study seeds remain fixed. Completed outer-fold checkpoints
+support `--resume`; full archive replay remains available through `--reproduce`.

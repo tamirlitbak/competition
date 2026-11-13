@@ -78,7 +78,9 @@ def test_xgboost_tuning_receives_only_outer_training_rows_and_keeps_nan(monkeypa
         assert training_features.iloc[:, 18].isna().sum() == features.iloc[expected_train, 18].isna().sum()
         calls.append(training_features.index.to_numpy())
         training_mean = float(training_target.mean())
-        estimator = types.SimpleNamespace(predict=lambda values: np.full(len(values), training_mean))
+        estimator = types.SimpleNamespace(
+            predict=lambda values: np.full(len(values), training_mean),
+            get_booster=lambda: types.SimpleNamespace(get_score=lambda **kwargs: {}))
         local = make_fold_assignments(len(training_features), dict(CV10, n_splits=3))
         local = local.rename(columns={"fold": "inner_fold"})[["row_id", "inner_fold"]]
         local["role"] = "validation"

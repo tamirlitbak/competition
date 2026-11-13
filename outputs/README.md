@@ -11,3 +11,12 @@
 
 Generated contents are local and Git-ignored. Back them up separately when moving
 machines. Read the root README for the run, report, and archived-code replay commands.
+
+
+Phase 4A adds `user_features_round.json`, ordered `feature_columns.json`,
+`feature_gain.csv` (training total gain by fold), complete Optuna trial histories in
+`xgboost_search.csv`, and hashed completed outer-fold checkpoints under each run's
+`folds/` directory. The original ratings baseline remains an existing experiment;
+the eight new procedures share the same external CV ID. Full tables and five figures
+are generated under `experiments/reports/user_<round-hash>/`. These local artifacts
+remain Git-ignored and require separate backup, including for interrupted-run resume.

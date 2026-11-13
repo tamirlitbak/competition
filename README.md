@@ -2,9 +2,71 @@
 
 Predict each user's rating of *Miss Congeniality*. Lower RMSE is better. See
 [COMPETITION.md](COMPETITION.md), [EDA_SUMMARY.md](EDA_SUMMARY.md), and
-[BASELINE_RESULTS.md](BASELINE_RESULTS.md) for the task, data findings, and current results.
+[USER_FEATURE_RESULTS.md](USER_FEATURE_RESULTS.md) for the task, data findings, and latest results.
 
-## Current phase: XGBoost and 10-fold validation
+## Current phase: user feature engineering (Phase 4A)
+
+The competition objective is test RMSE below 0.74. Local OOF scores guide development;
+no test predictions or submissions are produced in this phase. The original Phase 3
+baseline is reused, and a newly retuned original-ratings control separates changes
+in tuning from changes in representation. A prespecified full factorial comparison
+adds rating statistics (A), activity/missingness (B), and relative ratings (C),
+retaining the 99 original inputs in every configuration. See
+[USER_FEATURE_RESULTS.md](USER_FEATURE_RESULTS.md) and the executed
+[feature-engineering notebook](notebooks/04_User_Feature_Engineering.ipynb).
+
+Run the complete eight-experiment round explicitly:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.train --config configs/user_features.json
+```
+
+Use `--model xgb_user_a` (or another configured key) for one new experiment. Every
+new configuration receives its own nested Optuna TPE search: all trials score all
+three inner folds; 48 trials can extend to 80 using a prespecified inner-only rule.
+Six independent outer-fold processes each run sequential, seeded studies and
+single-thread XGBoost fits. Deterministic row-local feature calculations use only
+that user's predictors, preserve NaNs and never read the target or test data.
+No data-learned transformation is fitted before CV.
+
+A complete round writes `user_features_round.json` plus an immutable round manifest.
+The convenience pointer contains the eight new runs; the report prepends the saved
+Phase 3 XGBoost ID from the recorded configuration. Historical pointers remain intact.
+Refresh the report without retraining:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.report_user_features
+```
+
+Completed outer folds are checkpointed under each run's `folds/` directory. If the
+process has stopped before completion, resume the SAME run with its archived source:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.train --resume INCOMPLETE_EXPERIMENT_ID
+```
+
+Resume verifies saved configuration, environment, raw inputs, source and checkpoint
+hashes. It skips completed outer folds; an unfinished inner study is repeated.
+Do not resume a still-running process. Completed experiments should be reported or
+replayed, never resumed. A successful resumed individual run does not recreate the
+full-round pointer automatically. Full `--reproduce ID` replay repeats all original
+searches in an isolated output directory, verifies raw/clipped OOF agreement, and
+registers a new ID. Source snapshots include uncommitted modeling code.
+
+
+Selected-parameter refit verification can be run without repeating hyperparameter searches:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.verification
+```
+
+This extracts each run's exact source, refits its ten outer models with saved selected
+settings, and checks every raw/clipped OOF prediction against the saved values.
+Successful checks are reused only while input/artifact fingerprints remain unchanged.
+Per-run and round verification files record the scope. This does not replace full
+`--reproduce` search replay; the report distinguishes these checks explicitly.
+
+## Phase 3: XGBoost and 10-fold validation
 
 From Phase 3 onward, new model comparisons use
 `KFold(n_splits=10, shuffle=True, random_state=42)`. Historical five-fold results,
