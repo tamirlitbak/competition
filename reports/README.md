@@ -1,6 +1,7 @@
 # Analysis summaries
 
 Read the project summaries in order, or open the latest collaborative filtering results.
+For the equations, architectures and a worked submission example, see the [collaborative model guide](COLLABORATIVE_MODEL_GUIDE.md).
 
 | Stage | Summary | Executed notebook |
 | --- | --- | --- |
