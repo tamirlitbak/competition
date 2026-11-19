@@ -151,7 +151,8 @@ def test_reporting_supports_both_protocols_and_refuses_mixed_comparison(tmp_path
         load_results(tmp_path, [old_id, new_id])
 
 
-def test_archived_replay_uses_isolated_ledger_then_appends_to_current_schema(tmp_path, monkeypatch):
+@pytest.mark.parametrize("comparison", [False, True])
+def test_archived_replay_uses_isolated_ledger_then_appends_to_current_schema(tmp_path, monkeypatch, comparison):
     """Old code can emit its original five-fold schema without touching today's ledger."""
     import competition.train as training
 
@@ -161,7 +162,12 @@ def test_archived_replay_uses_isolated_ledger_then_appends_to_current_schema(tmp
     raw.parent.mkdir(parents=True)
     raw.write_text("1\t2\n")
     configuration = directory / "config.json"
-    configuration.write_text("{}")
+    reference = tmp_path / "outputs/experiments/saved_control"
+    if comparison:
+        reference.mkdir()
+    configuration.write_text(json.dumps(
+        {"comparison_experiments": {"control": "saved_control"}} if comparison else {}
+    ))
     source_text = "# Exact historical source\n"
     import hashlib
     metadata = {"status": "complete", "config_hash": file_hash(configuration),
@@ -182,6 +188,8 @@ def test_archived_replay_uses_isolated_ledger_then_appends_to_current_schema(tmp
     def fake_archived_process(command, env, check):
         replay_root = Path(command[command.index("--root") + 1])
         assert replay_root != tmp_path
+        if comparison:
+            assert (replay_root / "outputs/experiments/saved_control").resolve() == reference
         assert (replay_root / "data/raw").resolve() == raw.parent
         assert (replay_root / "outputs/experiments/original").resolve() == directory
         assert Path(env["PYTHONPATH"], "competition/train.py").read_text() == source_text

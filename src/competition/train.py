@@ -51,6 +51,24 @@ def load_training_data(root: Path):
     return ratings, target, hashes
 
 
+
+def load_training_features(root, config, ratings):
+    """Load training-only temporal predictors when requested, otherwise keep legacy selection.
+
+    Return extra input fingerprints separately: dates must never change the
+    existing fold identity based on original ratings and target-rating files.
+    """
+    feature_set = config["model"]["features"]
+    if not feature_set.startswith("temporal_"):
+        return select_features(ratings, feature_set), {}
+    from competition.temporal_features import load_temporal_inputs
+    temporal_ratings, dates, target_days, feature_hashes = load_temporal_inputs(root, "train")
+    pd.testing.assert_frame_equal(temporal_ratings, ratings)
+    selected = select_features(ratings, feature_set, dates=dates, target_days=target_days,
+                               temporal_settings=config["temporal_features"])
+    return selected, feature_hashes
+
+
 def build_pipeline(model: dict) -> Pipeline:
     """Build an unfitted estimator; every learned step is fitted by the CV loop."""
     steps = []
@@ -253,7 +271,12 @@ def run_experiment(root: Path, config: dict, reproduction_of=None, resume_id=Non
             or config["cv"].get("shuffle") is not True or config["cv"].get("random_state") != 42):
         raise ValueError("Use shuffled seed-42 folds: 10 for new work, 5 for historical runs")
     assignments, cv_id = load_or_create_folds(root, len(target), config["cv"], hashes)
-    selected = select_features(ratings, config["model"]["features"])
+    selected, feature_hashes = load_training_features(root, config, ratings)
+    if any(feature_hashes.get(name, digest) != digest for name, digest in hashes.items()):
+        raise ValueError("Original training files changed while temporal inputs were loaded")
+    # Fold identity was computed above from the original two files. All four
+    # temporal-training inputs are still recorded and checked for reproduction.
+    hashes = {**hashes, **feature_hashes}
     start = time.perf_counter()
     with threadpool_limits(limits=1):
         if resume_id:
@@ -373,6 +396,17 @@ def reproduce_experiment(root: Path, experiment_id: str):
                     raise ValueError("Invalid parent experiment ID")
                 (replay_outputs / parent_id).symlink_to(
                     root / "outputs/experiments" / parent_id, target_is_directory=True)
+        # Comparison pilots validate frozen controls but never refit those controls.
+        # Make their archived artifacts available inside the isolated replay root.
+        replay_config = json.loads((folder / "config.json").read_text())
+        for reference_id in replay_config.get("comparison_experiments", {}).values():
+            if Path(reference_id).name != reference_id:
+                raise ValueError("Invalid comparison experiment ID")
+            reference_path = replay_outputs / reference_id
+            if not reference_path.exists():
+                reference_path.symlink_to(
+                    root / "outputs/experiments" / reference_id, target_is_directory=True
+                )
         subprocess.run([sys.executable, "-m", replay_module, "--root", str(replay_root),
                         "--config", str(folder / "config.json"),
                         "--reproduction-of", experiment_id], env=environment, check=True)
@@ -431,13 +465,25 @@ def main():
     if args.resume_local:
         folder = root / "outputs/experiments" / args.resume_local
         config = json.loads((folder / "config.json").read_text())
-        run_experiment(root, config, resume_id=args.resume_local)
+        if config.get("mode") == "feature_decision":
+            from competition.feature_decision import run_round
+            run_round(root, config, resume_id=args.resume_local)
+        else:
+            run_experiment(root, config, resume_id=args.resume_local)
         return
     if args.reproduce:
         reproduce_experiment(root, args.reproduce)
         return
     config_path = args.config if args.config.is_absolute() else root / args.config
     config = json.loads(config_path.read_text())
+    if config.get("mode") == "feature_decision":
+        from competition.feature_decision import run_round
+        run_round(root, config, args.model, args.reproduction_of)
+        return
+    if config.get("mode") == "temporal_pilot":
+        from competition.temporal_pilot import run_round
+        run_round(root, config, args.model, args.reproduction_of)
+        return
     models = config.get("models", [config.get("model")])
     if args.model:
         models = [model for model in models if model["key"] == args.model]

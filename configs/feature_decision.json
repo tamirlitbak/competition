@@ -1,0 +1,347 @@
+{
+  "schema_version": 1,
+  "mode": "feature_decision",
+  "cv": {
+    "n_splits": 10,
+    "random_state": 42,
+    "shuffle": true
+  },
+  "evaluation_folds": [
+    2,
+    5,
+    8
+  ],
+  "selection_scope": "Focused feature-family comparison on three prespecified outer folds, not final training or full OOF",
+  "workers": 2,
+  "resolved_candidates": [
+    {
+      "colsample_bytree": 0.8,
+      "gamma": 0.0,
+      "learning_rate": 0.05,
+      "max_depth": 1,
+      "min_child_weight": 10.0,
+      "reg_alpha": 0.0,
+      "reg_lambda": 10.0,
+      "subsample": 0.85
+    },
+    {
+      "colsample_bytree": 0.8,
+      "gamma": 0.0,
+      "learning_rate": 0.05,
+      "max_depth": 2,
+      "min_child_weight": 10.0,
+      "reg_alpha": 0.0,
+      "reg_lambda": 10.0,
+      "subsample": 0.85
+    },
+    {
+      "colsample_bytree": 0.8,
+      "gamma": 0.0,
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "min_child_weight": 10.0,
+      "reg_alpha": 0.0,
+      "reg_lambda": 10.0,
+      "subsample": 0.85
+    },
+    {
+      "colsample_bytree": 0.8,
+      "gamma": 0.0,
+      "learning_rate": 0.05,
+      "max_depth": 5,
+      "min_child_weight": 10.0,
+      "reg_alpha": 0.0,
+      "reg_lambda": 10.0,
+      "subsample": 0.85
+    },
+    {
+      "colsample_bytree": 0.9926867054910268,
+      "gamma": 0.0,
+      "learning_rate": 0.05088636897170405,
+      "max_depth": 2,
+      "min_child_weight": 43.242909200039435,
+      "reg_alpha": 0.8084036890534909,
+      "reg_lambda": 24.816244430149858,
+      "subsample": 0.7282532043662948
+    },
+    {
+      "colsample_bytree": 0.946828483981249,
+      "gamma": 0.0014867599716649842,
+      "learning_rate": 0.05159629163361135,
+      "max_depth": 5,
+      "min_child_weight": 11.182664663648646,
+      "reg_alpha": 0.006927064248021804,
+      "reg_lambda": 71.37234690401974,
+      "subsample": 0.8931595360241994
+    },
+    {
+      "colsample_bytree": 0.9679363363966593,
+      "gamma": 0.0013128800527954555,
+      "learning_rate": 0.06418080251072929,
+      "max_depth": 5,
+      "min_child_weight": 32.72567309317993,
+      "reg_alpha": 0.005247624391311293,
+      "reg_lambda": 5.117430300313627,
+      "subsample": 0.991209407318471
+    },
+    {
+      "colsample_bytree": 0.7977476074414456,
+      "gamma": 0.0,
+      "learning_rate": 0.03612400974322907,
+      "max_depth": 5,
+      "min_child_weight": 26.578647971785628,
+      "reg_alpha": 0.054559811509331035,
+      "reg_lambda": 30.86912446280765,
+      "subsample": 0.990252919730263
+    },
+    {
+      "colsample_bytree": 0.9498034588173512,
+      "gamma": 0.14860549252653657,
+      "learning_rate": 0.05319333867979715,
+      "max_depth": 3,
+      "min_child_weight": 7.503883325452452,
+      "reg_alpha": 0.014303253533390606,
+      "reg_lambda": 21.85888420054087,
+      "subsample": 0.8311455756616992
+    },
+    {
+      "colsample_bytree": 0.7599724607425324,
+      "gamma": 0.062289166462830274,
+      "learning_rate": 0.0478327624816482,
+      "max_depth": 2,
+      "min_child_weight": 8.896959688843374,
+      "reg_alpha": 0.0,
+      "reg_lambda": 23.173466689007494,
+      "subsample": 0.7419257450827929
+    },
+    {
+      "colsample_bytree": 0.734359022060792,
+      "gamma": 0.1160670561772317,
+      "learning_rate": 0.07679763938911591,
+      "max_depth": 3,
+      "min_child_weight": 14.277417094774968,
+      "reg_alpha": 0.05528034384293988,
+      "reg_lambda": 13.724053168927634,
+      "subsample": 0.7419390994382972
+    },
+    {
+      "colsample_bytree": 0.7092453503703818,
+      "gamma": 0.20105241603386434,
+      "learning_rate": 0.06441721927069023,
+      "max_depth": 4,
+      "min_child_weight": 18.562480466424017,
+      "reg_alpha": 0.006219310909257177,
+      "reg_lambda": 13.13452348815987,
+      "subsample": 0.7911850294187837
+    },
+    {
+      "max_depth": 1,
+      "learning_rate": 0.03,
+      "min_child_weight": 5.0,
+      "subsample": 0.9,
+      "colsample_bytree": 0.95,
+      "reg_lambda": 3.0,
+      "reg_alpha": 0.0,
+      "gamma": 0.0
+    },
+    {
+      "max_depth": 2,
+      "learning_rate": 0.03,
+      "min_child_weight": 5.0,
+      "subsample": 0.9,
+      "colsample_bytree": 0.95,
+      "reg_lambda": 3.0,
+      "reg_alpha": 0.0,
+      "gamma": 0.0
+    },
+    {
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "min_child_weight": 30.0,
+      "subsample": 0.8,
+      "colsample_bytree": 0.65,
+      "reg_lambda": 50.0,
+      "reg_alpha": 0.5,
+      "gamma": 0.05
+    },
+    {
+      "max_depth": 3,
+      "learning_rate": 0.03,
+      "min_child_weight": 30.0,
+      "subsample": 0.85,
+      "colsample_bytree": 0.9,
+      "reg_lambda": 50.0,
+      "reg_alpha": 2.0,
+      "gamma": 0.05
+    },
+    {
+      "max_depth": 2,
+      "learning_rate": 0.08,
+      "min_child_weight": 10.0,
+      "subsample": 1.0,
+      "colsample_bytree": 1.0,
+      "reg_lambda": 10.0,
+      "reg_alpha": 0.5,
+      "gamma": 0.0
+    },
+    {
+      "max_depth": 3,
+      "learning_rate": 0.05,
+      "min_child_weight": 10.0,
+      "subsample": 0.85,
+      "colsample_bytree": 0.65,
+      "reg_lambda": 20.0,
+      "reg_alpha": 0.5,
+      "gamma": 0.1
+    }
+  ],
+  "xgboost_search": {
+    "early_stopping_rounds": 60,
+    "inner_cv": {
+      "n_splits": 3,
+      "random_state": 42,
+      "shuffle": true
+    },
+    "max_rounds": 1600,
+    "max_rounds_limit": 6400,
+    "n_finalists": 6,
+    "n_random_candidates": 8,
+    "parameter_ranges": {
+      "colsample_bytree": [
+        0.7,
+        1.0
+      ],
+      "gamma": [
+        0.001,
+        0.5
+      ],
+      "learning_rate": [
+        0.03,
+        0.1
+      ],
+      "max_depth": [
+        2,
+        5
+      ],
+      "min_child_weight": [
+        4,
+        64
+      ],
+      "reg_alpha": [
+        0.001,
+        5
+      ],
+      "reg_lambda": [
+        1,
+        100
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ]
+    },
+    "random_state": 42
+  },
+  "temporal_features": {
+    "date_origin": "1997-01-01",
+    "existing_cv_id": "kfold_10_seed42_03f0072790fe1397",
+    "future_cv": {
+      "n_splits": 10,
+      "random_state": 42,
+      "shuffle": true
+    },
+    "groups": [
+      "calendar",
+      "activity",
+      "local_ratings"
+    ],
+    "lag_convention": "predictor rating day minus supplied target rating day; positive means after",
+    "minimum_side_count": 3,
+    "near_window_days": 30,
+    "schema_version": 1,
+    "selection_policy": "Definitions and constants fixed before target-free inspection; no RMSE or target-rating analysis",
+    "stage": "Step 2: temporal feature design and integrity only",
+    "training_budget_minutes": 0,
+    "validate_test_schema_only": true,
+    "weight_half_life_days": 90
+  },
+  "models": [
+    {
+      "key": "decision_control",
+      "name": "Original 99",
+      "features": "all_99",
+      "type": "xgboost_feature_decision",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "decision_user_a",
+      "name": "User A",
+      "features": "user_a",
+      "type": "xgboost_feature_decision",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "decision_l",
+      "name": "L",
+      "features": "temporal_local_ratings",
+      "type": "xgboost_feature_decision",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "decision_l_a",
+      "name": "L + User A",
+      "features": "temporal_local_ratings_user_a",
+      "type": "xgboost_feature_decision",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "decision_l_activity",
+      "name": "L+Activity",
+      "features": "temporal_local_ratings+activity",
+      "type": "xgboost_feature_decision",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "decision_l_activity_a",
+      "name": "L+Activity + User A",
+      "features": "temporal_local_ratings+activity_user_a",
+      "type": "xgboost_feature_decision",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "decision_l_calendar",
+      "name": "L+Calendar",
+      "features": "temporal_local_ratings+calendar",
+      "type": "xgboost_feature_decision",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "decision_l_calendar_a",
+      "name": "L+Calendar + User A",
+      "features": "temporal_local_ratings+calendar_user_a",
+      "type": "xgboost_feature_decision",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "decision_l_activity_calendar",
+      "name": "L+Activity+Calendar",
+      "features": "temporal_local_ratings+activity+calendar",
+      "type": "xgboost_feature_decision",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "decision_l_activity_calendar_a",
+      "name": "L+Activity+Calendar + User A",
+      "features": "temporal_local_ratings+activity+calendar_user_a",
+      "type": "xgboost_feature_decision",
+      "preprocessing": "native_missing"
+    }
+  ],
+  "design_notes": {
+    "L": "six existing local temporal rating summaries",
+    "user_a": "ten existing user rating summaries",
+    "exclusions": "User B is three affine-equivalent count measures and was unhelpful in prior full CV. User C adds 198 columns and performed worse; neither is expanded in this focused round.",
+    "screening_policy": "All ten variants receive the same 18 candidates, three inner folds and three shared outer folds. No outer-score-based pruning, feature revision or search extension.",
+    "decision_policy": "Report all scores, paired differences and rank consistency. Do not automatically train a winner. Partial-CV rankings remain exploratory."
+  }
+}

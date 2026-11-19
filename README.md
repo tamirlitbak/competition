@@ -2,11 +2,110 @@
 
 Predict each user's rating of *Miss Congeniality*. Lower RMSE is better. See
 [COMPETITION.md](COMPETITION.md), [EDA_SUMMARY.md](reports/EDA_SUMMARY.md), and
-[BLENDING_RESULTS.md](reports/BLENDING_RESULTS.md) for the task, data findings, and latest results.
+[XGB_FEATURE_COMPARISON.md](reports/XGB_FEATURE_COMPARISON.md) for the task, data findings and latest XGBoost study.
 
 All analysis summaries are collected in [reports/](reports/README.md).
 
-## Current step: Ridge / XGBoost OOF blending diagnostics
+## Focused XGBoost feature-combination decision
+
+Ten prespecified representations compare original ratings, user A and local temporal
+rating/activity/calendar groups on outer folds 2, 5 and 8 from the existing ten-fold
+partition. Each fit uses three inner folds and the same 18 candidates. This is a
+feature-selection study covering 3,000 unique validation users, not final training
+or a complete ten-fold estimate. No test files are read. Two independent workers
+and candidate/fold checkpoints avoid repeating completed work after interruption.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.train --config configs/feature_decision.json
+PYTHONPATH=src .venv/bin/python -m competition.report_feature_decision
+```
+
+Run one configured representation with `--model MODEL_KEY`. Resume an incomplete
+experiment through `competition.train --resume EXPERIMENT_ID`, which uses archived
+source and candidate/fold checkpoints. Replay a completed representation with
+`--reproduce EXPERIMENT_ID`. Both actions retain the existing ledger/history.
+The report [XGB_FEATURE_COMPARISON.md](reports/XGB_FEATURE_COMPARISON.md) and notebook
+[09_XGB_Feature_Comparison.ipynb](notebooks/09_XGB_Feature_Comparison.ipynb) read saved
+results. They report partial nested CV explicitly; full OOF fields remain blank.
+The project owner chooses the next final-training feature set after reviewing them.
+
+## Combined user and temporal pilot
+
+The new 115-column representation combines all 99 original movie ratings, the existing
+10 user group-A summaries and 6 local temporal rating summaries. It reuses exactly
+the saved temporal pilot's development/confirmation users, three inner folds and
+12 candidates. Frozen control and temporal-only results are reused, never refitted.
+Comparison guards reject changed reference artifacts, inputs, partitions or search
+settings before fitting. The new configuration has a 15-minute training budget;
+the initial run was also bounded by an external 900-second process timeout.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.train --config configs/combined_user_time_pilot.json
+PYTHONPATH=src .venv/bin/python -m competition.report_combined_pilot
+```
+
+The first command creates one new pilot experiment. Report another completed run
+with `--experiment EXPERIMENT_ID`. The saved-result report and executed notebook are
+[COMBINED_USER_TEMPORAL_RESULTS.md](reports/COMBINED_USER_TEMPORAL_RESULTS.md) and
+[08_Combined_User_Temporal_Pilot.ipynb](notebooks/08_Combined_User_Temporal_Pilot.ipynb).
+Replay uses the existing `competition.train --reproduce EXPERIMENT_ID` mechanism;
+retain the two frozen reference run folders alongside the new source/config archive.
+This reused confirmation set supports exploratory comparison, not full OOF inference.
+No test loading, full ten-fold run or automatic next stage occurs.
+
+## Step 3: bounded temporal-feature pilot
+
+Step 3 connects the temporal groups to the existing feature selector, training
+loader, XGBoost inner fitter and experiment tracker. It isolates outer fold 1,
+uses only the other 9,000 training users, and splits those into 7,200 development
+and 1,800 confirmation users. Inner tuning uses three folds on development only.
+The control and each temporal group receive identical splits/candidates. No test
+inputs are loaded. Read [TEMPORAL_PILOT_RESULTS.md](reports/TEMPORAL_PILOT_RESULTS.md)
+and [07_Temporal_Feature_Pilot.ipynb](notebooks/07_Temporal_Feature_Pilot.ipynb).
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.train --config configs/temporal_pilot.json
+PYTHONPATH=src .venv/bin/python -m competition.report_temporal_pilot
+```
+
+The first command creates a new pilot round; the second only reports saved results.
+A measured fit selects a shared 4/8/12-candidate prefix based on runtime, not score.
+The initial run has a 30-minute external hard timeout; the permanent runner also
+checks its deadline between fits. Resolved candidates are archived for replay with
+`competition.train --reproduce ID`. No full ten-fold round starts automatically.
+
+Pilot rows have type `xgboost_pilot` and a separate CV protocol ID. External-fold
+and OOF score fields stay blank. Explicit pilot metrics live in metrics.json and
+the ledger's serialized pilot_metrics; the generated summary CSV displays them.
+Do not compare pilot RMSE directly with full ten-fold OOF scores. Date hashes are
+recorded for reproducibility while the original external fold identity is kept.
+Temporal ten-fold training in a later stage should use a tuner that accepts added
+columns (such as the existing Optuna tuner); the legacy Phase 3 tuner intentionally
+accepts only the original 99 ratings.
+
+## Step 2: temporal feature design and integrity
+
+Step 2 defines 16 row-local temporal features in three groups: calendar (3),
+activity relative to the supplied target date (7), and local rating summaries (6).
+The original 99 rating columns are preserved. Definitions and constants are fixed
+in `configs/temporal_features.json`; they have not been tuned using target ratings.
+No models, target-rating analyses, CV scores or submission predictions are produced.
+Test predictors are checked only for schema and transformation compatibility.
+
+Read [TEMPORAL_FEATURE_DESIGN.md](reports/TEMPORAL_FEATURE_DESIGN.md) and
+[06_Temporal_Feature_Design.ipynb](notebooks/06_Temporal_Feature_Design.ipynb).
+Rebuild the target-free audit and summary without training:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.report_temporal
+```
+
+`src/competition/temporal_features.py` exposes the feature constructor and group
+selector. Step 2 left the trainer unchanged; Step 3 now integrates this entry point through
+the shared training-only feature loader. Preserve the existing ten-fold assignments when adding
+those predictors and record date-input fingerprints separately from the fold ID.
+
+## Step 1: Ridge / XGBoost OOF blending diagnostics
 
 Phase 4A is committed. Step 1 compares fixed averages of the existing ten-fold
 Ridge and retuned original-99 XGBoost predictions. No estimator is trained and
@@ -317,6 +416,12 @@ report image links point to generated local artifacts.
 - `src/competition/report.py`: shared saved-result analysis for notebook and Markdown.
 - `src/competition/xgb_tuning.py`: native-missing XGBoost search and outer-training refit.
 - `src/competition/report_xgboost.py`: Phase 3 analysis using the shared report functions.
+- `src/competition/temporal_pilot.py`: balanced internal tuning and confirmation under a time budget.
+- `src/competition/report_temporal_pilot.py`: saved-pilot analysis and explicit evaluation scope.
+- `src/competition/temporal_features.py`: row-local temporal groups and predictor-only input checks.
+- `src/competition/report_temporal.py`: target-free temporal design audit and summary.
+- `src/competition/feature_decision.py`: focused nested feature comparisons and subset checkpoints.
+- `src/competition/report_feature_decision.py`: saved-result ranking and matched group additions.
 - `src/competition/predict.py`: future bounded submission export, unused in this round.
 - `reports/`: EDA and modeling summaries, with an index in `reports/README.md`.
 - `configs/`: readable experiment settings.

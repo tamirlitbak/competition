@@ -29,8 +29,13 @@ root,folder=map(Path,sys.argv[1:3])
 configuration=json.loads((folder/'config.json').read_text())
 metadata=json.loads((folder/'metadata.json').read_text())
 ratings,target,hashes=load_training_data(root)
+if configuration['model']['features'].startswith('temporal_'):
+    from competition.train import load_training_features
+    features,extra_hashes=load_training_features(root,configuration,ratings)
+    hashes.update(extra_hashes)
+else:
+    features=select_features(ratings,configuration['model']['features'])
 assert hashes==metadata['data_hashes']
-features=select_features(ratings,configuration['model']['features'])
 assert list(features.columns)==json.loads((folder/'feature_columns.json').read_text())
 folds=pd.read_csv(folder/'fold_metrics.csv')
 oof=pd.read_csv(folder/'oof_predictions.csv')

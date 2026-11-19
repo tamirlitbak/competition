@@ -1,6 +1,6 @@
 # Analysis summaries
 
-Read the project summaries in order, or open the latest blending results.
+Read the project summaries in order, or open the latest XGBoost results.
 
 | Stage | Summary | Executed notebook |
 | --- | --- | --- |
@@ -9,6 +9,10 @@ Read the project summaries in order, or open the latest blending results.
 | XGBoost and ten-fold validation | [XGBOOST_RESULTS.md](XGBOOST_RESULTS.md) | [03_XGBoost_Baseline.ipynb](../notebooks/03_XGBoost_Baseline.ipynb) |
 | User feature engineering | [USER_FEATURE_RESULTS.md](USER_FEATURE_RESULTS.md) | [04_User_Feature_Engineering.ipynb](../notebooks/04_User_Feature_Engineering.ipynb) |
 | Step 1: fixed-weight OOF blending | [BLENDING_RESULTS.md](BLENDING_RESULTS.md) | [05_Ridge_XGBoost_Blending.ipynb](../notebooks/05_Ridge_XGBoost_Blending.ipynb) |
+| Step 2: temporal design (no modeling) | [TEMPORAL_FEATURE_DESIGN.md](TEMPORAL_FEATURE_DESIGN.md) | [06_Temporal_Feature_Design.ipynb](../notebooks/06_Temporal_Feature_Design.ipynb) |
+| Step 3: internal temporal pilot | [TEMPORAL_PILOT_RESULTS.md](TEMPORAL_PILOT_RESULTS.md) | [07_Temporal_Feature_Pilot.ipynb](../notebooks/07_Temporal_Feature_Pilot.ipynb) |
+| Combined user and temporal pilot | [COMBINED_USER_TEMPORAL_RESULTS.md](COMBINED_USER_TEMPORAL_RESULTS.md) | [08_Combined_User_Temporal_Pilot.ipynb](../notebooks/08_Combined_User_Temporal_Pilot.ipynb) |
+| Focused XGBoost feature decision | [XGB_FEATURE_COMPARISON.md](XGB_FEATURE_COMPARISON.md) | [09_XGB_Feature_Comparison.ipynb](../notebooks/09_XGB_Feature_Comparison.ipynb) |
 
 The project [README](../README.md) contains setup and experiment instructions;
 [COMPETITION.md](../COMPETITION.md) remains the competition rules document.
@@ -20,6 +24,10 @@ PYTHONPATH=src .venv/bin/python -m competition.report
 PYTHONPATH=src .venv/bin/python -m competition.report_xgboost
 PYTHONPATH=src .venv/bin/python -m competition.report_user_features
 PYTHONPATH=src .venv/bin/python -m competition.report_blending
+PYTHONPATH=src .venv/bin/python -m competition.report_temporal
+PYTHONPATH=src .venv/bin/python -m competition.report_temporal_pilot
+PYTHONPATH=src .venv/bin/python -m competition.report_combined_pilot
+PYTHONPATH=src .venv/bin/python -m competition.report_feature_decision
 ```
 
 Future analysis summaries belong in this directory. Keep each generated summary's

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "stage": "Step 2: temporal feature design and integrity only",
+  "groups": [
+    "calendar",
+    "activity",
+    "local_ratings"
+  ],
+  "near_window_days": 30,
+  "weight_half_life_days": 90,
+  "minimum_side_count": 3,
+  "date_origin": "1997-01-01",
+  "lag_convention": "predictor rating day minus supplied target rating day; positive means after",
+  "validate_test_schema_only": true,
+  "training_budget_minutes": 0,
+  "future_cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "existing_cv_id": "kfold_10_seed42_03f0072790fe1397",
+  "selection_policy": "Definitions and constants fixed before target-free inspection; no RMSE or target-rating analysis"
+}

@@ -27,3 +27,41 @@ fold scores and row-aligned OOF. Training RMSE is empty because no estimator is
 fitted. Reports live under `experiments/reports/blend_<comparison-hash>/`.
 Endpoints reuse existing parent runs; archived blend replay creates a new ID and
 checks OOF agreement without refitting parents. The minimum score is exploratory.
+
+Step 2 writes only target-free audit artifacts under
+`experiments/reports/temporal_design_<input-config-source-hash>/`: feature dictionary,
+training summaries, schema checks, training temporal-feature CSV, input/source
+fingerprints, environment and two figures. `source_index` in the CSV is bookkeeping,
+not a feature. No test-feature CSV, model run, OOF, CV score or submission is created;
+the central experiment ledger remains unchanged.
+
+Step 3 adds `temporal_pilot_round.json` and four `xgboost_pilot` runs. These store
+pilot_partitions.csv, inner_folds.csv, inner_search.csv, feature_columns.json,
+hyperparameters.json and confirmation_predictions.csv, plus the usual source and
+environment records. The predictions cover only the 1,800 internal confirmation
+users, never the 1,000 unused outer users or 10,000 OOF users. External CV/OOF
+columns remain blank in the central ledger; named pilot metrics are stored in
+metrics.json and serialized pilot_metrics. Pilot report tables and figures live
+under experiments/reports/temporal_pilot_<round-hash>/. Archived replay repeats one
+entire pilot variant and receives a new experiment ID without replacing history.
+
+## Combined user and temporal pilot
+
+`experiments/combined_user_time_pilot_round.json` points to one new combined pilot
+and two reused reference runs. The new run has the usual xgboost_pilot artifacts;
+its 1,800 confirmation predictions are not OOF predictions. Full-CV score fields
+remain blank. `reports/combined_pilot_*/` holds comparison, selected-parameter and
+paired-error tables plus one figure. `combined_user_time_verification.json` records
+checks and their scope. Preserve all three run folders for archive reproduction.
+
+## Focused feature-combination comparison
+
+`experiments/feature_decision_round.json` identifies ten completed feature-comparison
+runs. Each is registered as xgboost_feature_decision and records a subset CV ID.
+Only evaluated outer folds 2,5,8 and their mean/SD populate CV columns; full OOF
+fields stay empty. `partial_validation_predictions.csv` has 3,000 unique original
+rows, not a full 10,000-user OOF vector. Per-fold inner searches, checkpoints and
+row assignments remain under each run's folds/ directory. Candidate checkpoints
+allow unfinished searches to reuse completed candidate/fold evaluations.
+`reports/feature_decision_*/` contains saved comparison/contrast/error tables and
+a figure. `feature_decision_verification.json` records verification scope.

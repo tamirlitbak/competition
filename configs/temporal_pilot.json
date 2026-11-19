@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "mode": "temporal_pilot",
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "temporal_features": {
+    "schema_version": 1,
+    "stage": "Step 2: temporal feature design and integrity only",
+    "groups": [
+      "calendar",
+      "activity",
+      "local_ratings"
+    ],
+    "near_window_days": 30,
+    "weight_half_life_days": 90,
+    "minimum_side_count": 3,
+    "date_origin": "1997-01-01",
+    "lag_convention": "predictor rating day minus supplied target rating day; positive means after",
+    "validate_test_schema_only": true,
+    "training_budget_minutes": 0,
+    "future_cv": {
+      "n_splits": 10,
+      "shuffle": true,
+      "random_state": 42
+    },
+    "existing_cv_id": "kfold_10_seed42_03f0072790fe1397",
+    "selection_policy": "Definitions and constants fixed before target-free inspection; no RMSE or target-rating analysis"
+  },
+  "pilot": {
+    "isolation_outer_fold": 1,
+    "confirmation_fraction": 0.2,
+    "random_state": 42,
+    "training_budget_seconds": 1800,
+    "candidate_counts": [
+      4,
+      8,
+      12
+    ],
+    "timing_safety_multiplier": 4.0,
+    "budget_reserve_seconds": 60,
+    "evaluation_scope": "internal confirmation pilot only; not full outer CV or 10000-row OOF"
+  },
+  "xgboost_search": {
+    "random_state": 42,
+    "inner_cv": {
+      "n_splits": 3,
+      "shuffle": true,
+      "random_state": 42
+    },
+    "n_random_candidates": 8,
+    "n_finalists": 6,
+    "max_rounds": 1600,
+    "max_rounds_limit": 6400,
+    "early_stopping_rounds": 60,
+    "parameter_ranges": {
+      "max_depth": [
+        2,
+        5
+      ],
+      "learning_rate": [
+        0.03,
+        0.1
+      ],
+      "min_child_weight": [
+        4,
+        64
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "colsample_bytree": [
+        0.7,
+        1.0
+      ],
+      "reg_lambda": [
+        1,
+        100
+      ],
+      "reg_alpha": [
+        0.001,
+        5
+      ],
+      "gamma": [
+        0.001,
+        0.5
+      ]
+    }
+  },
+  "models": [
+    {
+      "key": "temporal_pilot_control",
+      "name": "Temporal pilot: Original 99 control",
+      "type": "xgboost_pilot",
+      "features": "all_99",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "temporal_pilot_calendar",
+      "name": "Temporal pilot: Calendar",
+      "type": "xgboost_pilot",
+      "features": "temporal_calendar",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "temporal_pilot_activity",
+      "name": "Temporal pilot: Activity",
+      "type": "xgboost_pilot",
+      "features": "temporal_activity",
+      "preprocessing": "native_missing"
+    },
+    {
+      "key": "temporal_pilot_local_ratings",
+      "name": "Temporal pilot: Local ratings",
+      "type": "xgboost_pilot",
+      "features": "temporal_local_ratings",
+      "preprocessing": "native_missing"
+    }
+  ]
+}

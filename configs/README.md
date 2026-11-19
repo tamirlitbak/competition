@@ -51,3 +51,40 @@ IDs and artifact hashes, plus the five fixed XGBoost weights. Run it through
 `competition.blending`, not `competition.train --config`. No model is fitted.
 The best observed weight remains exploratory. Full archived replay of one
 registered interior blend uses `competition.train --reproduce ID`.
+
+## Step 2: temporal design
+
+`temporal_features.json` fixes three groups and their definitions before any target
+analysis: a +/-30-day inclusive window, a 90-day distance-weight half-life and at
+least three ratings on each side for the before/after mean gap. Use
+`competition.report_temporal`, not the training CLI. These are design hypotheses,
+not optimized values. Test inputs receive compatibility checks only. Future CV
+settings identify the existing splits; adding dates must not change fold identity.
+
+## Step 3: bounded temporal pilot
+
+`temporal_pilot.json` is dispatched by the existing training CLI through
+`mode=temporal_pilot`. It freezes the outer isolation fold, development/confirmation
+split, candidate generator, runtime-only workload adaptation, 30-minute deadline
+and Step 2 feature definitions. Saved per-run configs contain resolved_candidates;
+archive replay uses that exact list and does not choose workload from a new timing.
+No confirmation or outer labels choose hyperparameters or early-stopping rounds.
+
+## One combined user and temporal pilot
+
+`combined_user_time_pilot.json` defines one 115-feature variant using existing user A
+and local temporal ratings. It freezes all 12 candidate dictionaries from the prior
+pilot and records the two reference IDs and artifact checksums. Exact search settings,
+row partitions, training inputs and temporal definitions are validated before fitting.
+Only its wall-time budget changes to 900 seconds. Original references are not rerun.
+Run through `competition.train --config configs/combined_user_time_pilot.json`.
+
+## Focused feature-combination decision
+
+`feature_decision.json` freezes ten representations, outer folds [2,5,8], three
+inner folds and 18 common candidates. This factorial comparison includes user A
+present/absent and activity/calendar present/absent around local temporal ratings,
+plus original-rating and user-A-only anchors. Each representation gets the same
+search. No outer-score-based pruning or automatic full ten-fold run occurs.
+Results use a distinct subset ID; full OOF fields stay blank. Two independent
+workers are used, with candidate/outer-fold checkpoints and archived-source resume.
