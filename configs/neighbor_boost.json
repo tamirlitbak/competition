@@ -1,0 +1,36 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "models": [
+    {
+      "key": "cf_cat_direct",
+      "name": "CatBoost on movie neighborhoods",
+      "type": "neighbor_boost",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "residual": false,
+        "depth": 5,
+        "iterations": 1000,
+        "seed": 42
+      }
+    },
+    {
+      "key": "cf_cat_resid",
+      "name": "CatBoost correction of collaborative ridge",
+      "type": "neighbor_boost",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "residual": true,
+        "depth": 5,
+        "iterations": 440,
+        "seed": 42
+      }
+    }
+  ],
+  "round_manifest": "neighbor_boost_round.json"
+}

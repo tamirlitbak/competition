@@ -1,0 +1,23 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "models": [
+    {
+      "key": "cf_session_mf",
+      "name": "Persistent and user-day matrix factorization",
+      "type": "session_mf",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "seed": 42,
+        "iterations": 10,
+        "rank": 12,
+        "session_rank": 4
+      }
+    }
+  ],
+  "round_manifest": "session_mf_round.json"
+}

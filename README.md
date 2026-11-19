@@ -2,9 +2,21 @@
 
 Predict each user's rating of *Miss Congeniality*. Lower RMSE is better. See
 [COMPETITION.md](COMPETITION.md), [EDA_SUMMARY.md](reports/EDA_SUMMARY.md), and
-[XGB_115_RESULTS.md](reports/XGB_115_RESULTS.md) for the task, data findings and latest XGBoost study.
+[COLLABORATIVE_FILTERING_RESULTS.md](reports/COLLABORATIVE_FILTERING_RESULTS.md) for the task, data findings and latest submission study.
 
 All analysis summaries are collected in [reports/](reports/README.md).
+
+## Collaborative filtering and local submission
+
+The latest [report](reports/COLLABORATIVE_FILTERING_RESULTS.md) and [executed notebook](notebooks/11_Collaborative_Filtering.ipynb) compare movie factors, temporal neighborhoods, ordinal models, masked multi-task learning and boosted models. The nested ensemble reuses the existing ten outer folds and frozen parent predictions. Install the optional research dependencies with `.venv/bin/python -m pip install -e '.[recommender]'`.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.train --config configs/research_ensemble.json
+PYTHONPATH=src .venv/bin/python -m competition.research_ensemble --export ENSEMBLE_ID
+PYTHONPATH=src .venv/bin/python -m competition.report_research
+```
+
+Submission files are local, versioned by experiment ID and intended for manual upload. See [configs/README.md](configs/README.md) for all candidate training configurations.
 
 ## Full nested XGBoost 115 study
 

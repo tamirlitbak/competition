@@ -6,8 +6,7 @@
 - `experiments/baseline_round.json`: selected baseline comparison; immutable round
   manifests preserve previous selections.
 - `experiments/reports/`: tables and figures computed from saved runs.
-- `submissions/`: reserved for a future submission stage; no predictions are
-  generated there by baseline training or reporting.
+- `submissions/<ensemble_id>/`: validated local test predictions, component forecasts and the export manifest.
 
 Generated contents are local and Git-ignored. Back them up separately when moving
 machines. Read the root README for the run, report, and archived-code replay commands.
@@ -81,3 +80,9 @@ parent endpoints, preserving the old blending pointer. The new model has full
 `reports/xgb115_*/` contains comparisons, per-fold selected parameters, tuning effort,
 errors and training gain importance. `xgb_115_verification.json` records actual
 verification scope; a completed-study restore/refit is not a full search replay.
+
+## Collaborative filtering and submission artifacts
+
+`experiments/research_ensemble_round.json` points to the latest completed nested ensemble. Its run directory contains the original-order OOF predictions, per-fold weights, configurations, source snapshot and the internal calibration predictions with row IDs. A completed internal parent or fold can be resumed from its verified checkpoint.
+
+`submissions/ENSEMBLE_ID/predictions.txt` contains one continuous rating per test row. Adjacent files preserve the component predictions, deployed weights, refit settings and checksums. A repeated export validates and reuses the existing file. The local export does not write to the course's Google Sheet.

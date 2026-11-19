@@ -1,0 +1,61 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "inner_cv": {
+    "n_splits": 3,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "alpha_grid": [
+    10,
+    40,
+    160,
+    640,
+    2560
+  ],
+  "round_manifest": "collaborative_round.json",
+  "models": [
+    {
+      "key": "cf_static",
+      "name": "Movie factors and ordinal ridge",
+      "type": "collaborative",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "rank": 10,
+        "temporal": false,
+        "landmarks": 0,
+        "seed": 42
+      }
+    },
+    {
+      "key": "cf_session",
+      "name": "Time-aware item neighborhood",
+      "type": "collaborative",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "rank": 10,
+        "temporal": true,
+        "landmarks": 0,
+        "seed": 42
+      }
+    },
+    {
+      "key": "cf_kernel",
+      "name": "Time-aware item and user neighborhoods",
+      "type": "collaborative",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "rank": 10,
+        "temporal": true,
+        "landmarks": 768,
+        "seed": 42
+      }
+    }
+  ]
+}

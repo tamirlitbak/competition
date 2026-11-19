@@ -1,0 +1,22 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "models": [
+    {
+      "key": "cf_threshold",
+      "name": "Partially pooled ordinal logits",
+      "type": "threshold_cf",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "common_penalty": 0.085,
+        "separate_penalty": 0.9,
+        "seed": 42
+      }
+    }
+  ],
+  "round_manifest": "threshold_cf_round.json"
+}

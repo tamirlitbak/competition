@@ -33,9 +33,15 @@ def file_hash(path: Path) -> str:
 
 def environment_info() -> dict:
     """Record numerical dependencies and platform; single-thread execution is enforced."""
+    versions = {name: importlib.metadata.version(name) for name in ENV_PACKAGES}
+    for optional in ["catboost", "torch"]:
+        try:
+            versions[optional] = importlib.metadata.version(optional)
+        except importlib.metadata.PackageNotFoundError:
+            pass
     return {"python": platform.python_version(), "platform": platform.platform(),
             "machine": platform.machine(),
-            "packages": {name: importlib.metadata.version(name) for name in ENV_PACKAGES},
+            "packages": versions,
             "thread_limit": 1, "threadpools": threadpool_info()}
 
 

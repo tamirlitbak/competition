@@ -27,6 +27,7 @@ from threadpoolctl import threadpool_limits
 
 from competition.data import read_numeric_table, ratings_to_missing
 from competition.features import MOVIE_COLUMNS, select_features
+from competition.recommenders import ESTIMATORS, SEARCH_FILES, fit_recommender, make_recommender
 from competition.tracking import (append_experiment, environment_info, file_hash,
                                   start_experiment, write_json)
 from competition.validation import clip_predictions, clipped_rmse, load_or_create_folds, rmse
@@ -64,6 +65,9 @@ def load_training_features(root, config, ratings):
     from competition.temporal_features import load_temporal_inputs
     temporal_ratings, dates, target_days, feature_hashes = load_temporal_inputs(root, "train")
     pd.testing.assert_frame_equal(temporal_ratings, ratings)
+    if feature_set == "temporal_collaborative_inputs":
+        from competition.collaborative import pack_inputs
+        return pack_inputs(ratings, dates, target_days), feature_hashes
     selected = select_features(ratings, feature_set, dates=dates, target_days=target_days,
                                temporal_settings=config["temporal_features"])
     return selected, feature_hashes
@@ -86,6 +90,8 @@ def build_pipeline(model: dict) -> Pipeline:
         estimator = LinearRegression(fit_intercept=True)
     elif model["type"] == "ridge":
         estimator = Ridge(fit_intercept=True, solver="cholesky")
+    elif model["type"] in ESTIMATORS:
+        estimator = make_recommender(model)
     elif model["type"] == "xgboost":
         from xgboost import XGBRegressor
         estimator = XGBRegressor(objective="reg:squarederror", tree_method="hist", n_jobs=1,
@@ -190,7 +196,14 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict, 
         alpha, params, search, inner, gain = None, None, None, None, None
         with threadpool_limits(limits=1):
             template = build_pipeline(config["model"])
-            if config["model"]["type"] == "ridge":
+            if config["model"]["type"] in ESTIMATORS:
+                fitted, chosen, search, splits = fit_recommender(
+                    template.named_steps["model"], x_train, y_train, config)
+                params, alpha = chosen or None, chosen.get("alpha")
+                if splits:
+                    inner = pd.concat([pd.DataFrame({"inner_fold": i, "row_id": training[v]})
+                                       for i, (_, v) in enumerate(splits, 1)], ignore_index=True)
+            elif config["model"]["type"] == "ridge":
                 fitted, alpha, search, splits = tune_ridge(template, x_train, y_train,
                                                            config["inner_cv"], config["ridge_search"])
                 inner = pd.concat([pd.DataFrame({"inner_fold": i, "row_id": training[v]})
@@ -311,6 +324,7 @@ def run_experiment(root: Path, config: dict, reproduction_of=None, resume_id=Non
             assignments.to_csv(folder / "outer_folds.csv", index=False)
             if searches:
                 search_name = "xgboost_search.csv" if config["model"]["type"] == "xgboost" else "ridge_search.csv"
+                search_name = SEARCH_FILES.get(config["model"]["type"], search_name)
                 pd.concat(searches, ignore_index=True).to_csv(folder / search_name, index=False)
                 pd.concat(inner, ignore_index=True).to_csv(folder / "inner_folds.csv", index=False)
             hyperparameters = {"fit_intercept": True} if config["model"]["type"] != "dummy" else {"strategy": "mean"}
@@ -320,6 +334,11 @@ def run_experiment(root: Path, config: dict, reproduction_of=None, resume_id=Non
             if config["model"]["type"] == "xgboost":
                 hyperparameters = {"params_by_outer_fold": [json.loads(value) for value in folds["hyperparameters_json"]],
                                    "search": config["xgboost_search"]}
+            if config["model"]["type"] in ESTIMATORS:
+                hyperparameters = dict(config["model"]["parameters"])
+                if searches:
+                    hyperparameters["params_by_outer_fold"] = [
+                        json.loads(v) for v in folds.hyperparameters_json]
             if reproduction_of:
                 previous = root / "outputs" / "experiments" / reproduction_of
                 original = pd.read_csv(previous / "oof_predictions.csv")
@@ -475,7 +494,10 @@ def main():
     if args.resume_local:
         folder = root / "outputs/experiments" / args.resume_local
         config = json.loads((folder / "config.json").read_text())
-        if config.get("mode") == "feature_decision":
+        if config.get("mode") == "nested_cf_ensemble":
+            from competition.research_ensemble import ensemble_round
+            ensemble_round(root, config, resume_id=args.resume_local)
+        elif config.get("mode") == "feature_decision":
             from competition.feature_decision import run_round
             run_round(root, config, resume_id=args.resume_local)
         else:
@@ -486,6 +508,10 @@ def main():
         return
     config_path = args.config if args.config.is_absolute() else root / args.config
     config = json.loads(config_path.read_text())
+    if config.get("mode") == "nested_cf_ensemble":
+        from competition.research_ensemble import ensemble_round
+        print("Saved experiment:", ensemble_round(root, config, reproduction_of=args.reproduction_of))
+        return
     if config.get("mode") == "feature_decision":
         from competition.feature_decision import run_round
         run_round(root, config, args.model, args.reproduction_of)

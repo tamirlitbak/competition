@@ -101,3 +101,20 @@ and pending inner fits. Historical configurations retain their prior categorical
 penalty behavior. The full-model config freezes reference IDs/hashes and five blend
 weights before training. `xgb_115_blending.json`, created after the parent completes,
 freezes its actual parent IDs/hashes and uses a separate round-manifest path.
+
+## Collaborative filtering experiments
+
+Each config uses the same persisted 10-fold split. Run one with `PYTHONPATH=src .venv/bin/python -m competition.train --config configs/NAME.json`. Optional PyTorch and CatBoost dependencies are listed under the `recommender` extra. The wrapper's `preprocessing: none` field means that the estimator performs its own training-only factor estimation, scaling or encoding.
+
+| Config | What it estimates |
+| --- | --- |
+| `collaborative.json` | Static factor completion, target-day movie neighborhoods and a user-similarity kernel |
+| `covariance_cf.json` | A covariance adjustment for movies rated together, plus chronology |
+| `masked_cf.json`, `transfer_cf.json`, `attentive_cf.json` | Auxiliary masked ratings, frozen time-conditioned profiles, and ordinal attention |
+| `ordinal_cf.json`, `threshold_cf.json` | Personal rating thresholds and shared exceedance logits |
+| `neighbor_boost.json` | Direct boosted trees and cross-fitted collaborative residual correction |
+| `multiview_cf.json` | Cross-fitted predictions from taste, movie selection, timing and rating-scale views |
+| `session_mf.json` | Alternating regularized estimates of persistent user and user-day factors |
+| `research_ensemble.json` | Frozen parents, internal weight calibration, fixed anchors and deployment |
+
+The ensemble's `comparison_experiments` and `parent_hashes` pin the exact parents. Running an individual config creates new IDs without redirecting a historical ensemble.

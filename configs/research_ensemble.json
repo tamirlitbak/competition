@@ -1,0 +1,111 @@
+{
+  "mode": "nested_cf_ensemble",
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "model": {
+    "key": "cf_nested_portfolio",
+    "name": "Nested collaborative ensemble",
+    "type": "nested_blend",
+    "features": "Collaborative, temporal and boosted predictions",
+    "preprocessing": "Bounded parent predictions; training-only weight calibration"
+  },
+  "members": [
+    "cf_cat_direct",
+    "cf_cat_resid",
+    "cf_covariance",
+    "cf_multiview",
+    "cf_session_mf"
+  ],
+  "fixed_weights": {
+    "xgb_115_nested": 0.16,
+    "cf_attention": 0.08
+  },
+  "anchor": "xgb_115_nested",
+  "weight_penalty": 0.002,
+  "calibration_split": {
+    "n_splits": 1,
+    "test_size": 0.25,
+    "random_state": 711
+  },
+  "comparison_experiments": {
+    "cf_cat_direct": "20261118T180132027579Z_cf_cat_direct_ac3ccb65",
+    "cf_cat_resid": "20261118T180329382438Z_cf_cat_resid_d0343f1a",
+    "cf_covariance": "20261118T175903088707Z_cf_covariance_cc3964b0",
+    "cf_multiview": "20261118T180916986357Z_cf_multiview_526836ef",
+    "cf_session_mf": "20261118T181301200811Z_cf_session_mf_0232f1c5",
+    "xgb_115_nested": "20261114T194529809456Z_xgb_115_nested_109fe437",
+    "cf_attention": "20261118T180747897531Z_cf_attention_948b0d72"
+  },
+  "parent_hashes": {
+    "cf_cat_direct": {
+      "config.json": "921fab5ef59038977e79b8da46b41699a61bc40d422b90d423caf9c7ebad97cd",
+      "oof_predictions.csv": "fd2ebe326d4339d49a31e5ab920192d0c743ca36811ae99a823689d01a7c4f99",
+      "metrics.json": "e67458cfde04c5ea59d68e7cbdca3a34163d2ad91263eb84e3e5c33813b84bc6",
+      "fold_metrics.csv": "4b978fde3f991c9d722ceeb5f37bf9dc15d2ad336bb88462d26e3362d13d5e10",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_cat_resid": {
+      "config.json": "39a2f9b31512c793fc9b9d92f5d61b1e896c14b5b5a007ff2ad4e7f7324bdbbb",
+      "oof_predictions.csv": "555e4e43e452af00bcbbc860e73eb37a922946d4e651a58fe02fed54de00953c",
+      "metrics.json": "ab51b0a8e23f9d862cfb321d8dc26a0bcd28cbd2f25f3146abc87003d7be9bb9",
+      "fold_metrics.csv": "0e13d78a235069316d05d9fa87d6d97d799065774dfd7f8a90ecb8834a521bc8",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_covariance": {
+      "config.json": "9bb8d56c025106cf429405419469f93c254ecc566ee01c75f5bbafdb9a95eb8e",
+      "oof_predictions.csv": "0dcd85d4c38ba37c3b8046dcef141cd7b9b27cf88f580dd3341e00c87215d5b2",
+      "metrics.json": "168ddbed337b01503c5fd52ac57bc328cdd41b727180e0ddc1734c89334fd3fc",
+      "fold_metrics.csv": "6896eb9c20b28b121241d526a6cef1806fdeebc5c20263e9da2839d266377855",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_multiview": {
+      "config.json": "462d88734803efa2e0468ea96bc191b12326ad3ddd57bb4bcb30ad066b3ec640",
+      "oof_predictions.csv": "2782e0f3c98a916775ce8af8e33a36fcd2565456fbdfe3436c0f9d54eee25d77",
+      "metrics.json": "4ec84fe54201a69c42b4a66d95ba0bb832ae98aa7f52077f3c5b6ac522a90ede",
+      "fold_metrics.csv": "3e33916ea25b0a31c80bed10aa6e6a74bd81a3a57436b3fd68b7b282e5829819",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_session_mf": {
+      "config.json": "79c5756fa0c197fcdf768ce7650a7c05c5ffb5cd5a12b9311633cc28b22de250",
+      "oof_predictions.csv": "795ecdbea74485b49d3340402e92a6b9da94a4bd001afe101b0f6346c38991c6",
+      "metrics.json": "901877885e6f3d94fd0342cb9019e7ff635c5840ad41c79f5e21b85ef70e073d",
+      "fold_metrics.csv": "73694977ad54d67715ebe69c6a0c1a8595c46344a6f4e0a66f9101ac2e0a6c09",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "xgb_115_nested": {
+      "config.json": "4154ae94f01314e0c20ed1915ae2a49d7cf93ac9d03ffee4263c5d06f65ced6a",
+      "oof_predictions.csv": "4ce594e49822168cf2bf2abd0f76d1d706eeb20b2b7588c065c25f1028ab60d1",
+      "metrics.json": "8411580c09578bd1ba1df1c60feb3e479414596ef2d6267032cfe5d0c1be6196",
+      "fold_metrics.csv": "e394c9d59a20432eb3126c759f8cc5614154b36804fb3b46828de0488a061013",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_attention": {
+      "config.json": "b6105293397a76c1bdb8597505d377a43dd8d6b6e29b5043213b5397693a5b70",
+      "oof_predictions.csv": "48348e5f9469184690c689c63b6c1080dda0f7dd4ed2bc230a0c1812912ec341",
+      "metrics.json": "a027cb14e2c9363080430ee5893c0e4827648402f197f8a824524be1d40237d5",
+      "fold_metrics.csv": "fae4bf8dca7f403515c30c90f2892d2dfc94b9c670e7f8fde95e5a49c1028f81",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    }
+  },
+  "research_runs": {
+    "cf_static": "20261118T175419735177Z_cf_static_191519d0",
+    "cf_session": "20261118T175427388367Z_cf_session_84c7221b",
+    "cf_kernel": "20261118T175441292530Z_cf_kernel_062d5d6e",
+    "cf_covariance": "20261118T175903088707Z_cf_covariance_cc3964b0",
+    "cf_ordinal": "20261118T180221385143Z_cf_ordinal_29b3cdfa",
+    "cf_masked": "20261118T175716848859Z_cf_masked_ae16bce8",
+    "cf_transfer": "20261118T180328562506Z_cf_transfer_847d4123",
+    "cf_threshold": "20261118T180550260211Z_cf_threshold_7d1a29c7",
+    "cf_cat_direct": "20261118T180132027579Z_cf_cat_direct_ac3ccb65",
+    "cf_cat_resid": "20261118T180329382438Z_cf_cat_resid_d0343f1a",
+    "cf_multiview": "20261118T180916986357Z_cf_multiview_526836ef",
+    "cf_attention": "20261118T180747897531Z_cf_attention_948b0d72",
+    "cf_session_mf": "20261118T181301200811Z_cf_session_mf_0232f1c5",
+    "xgb_115_nested": "20261114T194529809456Z_xgb_115_nested_109fe437",
+    "xgb115_blend_xgb75": "20261114T215808917437Z_xgb115_blend_xgb75_13721f59"
+  },
+  "selection_note": "The model families and fixed anchor shares were chosen during exploration of the same outer folds. The five adjustable weights are estimated on fresh internal holdouts; the hidden test is the independent evaluation."
+}
