@@ -2,9 +2,34 @@
 
 Predict each user's rating of *Miss Congeniality*. Lower RMSE is better. See
 [COMPETITION.md](COMPETITION.md), [EDA_SUMMARY.md](reports/EDA_SUMMARY.md), and
-[XGB_FEATURE_COMPARISON.md](reports/XGB_FEATURE_COMPARISON.md) for the task, data findings and latest XGBoost study.
+[XGB_115_RESULTS.md](reports/XGB_115_RESULTS.md) for the task, data findings and latest XGBoost study.
 
 All analysis summaries are collected in [reports/](reports/README.md).
+
+## Full nested XGBoost 115 study
+
+The selected representation is fixed at 99 original ratings + 10 user-A summaries +
+6 local temporal rating summaries. All ten existing seed-42 outer folds are assessed.
+Three inner folds select parameters and early stopping. Optuna starts with 60 trials
+per outer fold and extends in blocks of 20 under a fixed inner-only improvement rule,
+up to 120. Two workers run independent outer folds; each study is sequential.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m competition.train --config configs/xgb_115_nested.json
+PYTHONPATH=src .venv/bin/python -m competition.report_xgb115
+```
+
+The existing `--resume EXPERIMENT_ID` command now restores the study, sampler RNG and
+completed inner evaluations as well as completed outer folds. Binary checkpoints
+are atomically written with checksums and bind to exact ordered training inputs and
+settings. Only load checkpoints created by this project in the recorded environment.
+`--reproduce EXPERIMENT_ID` remains a new full archived search, not a results viewer.
+
+The report [XGB_115_RESULTS.md](reports/XGB_115_RESULTS.md) and executed notebook
+[10_XGBoost_115_Nested_CV.ipynb](notebooks/10_XGBoost_115_Nested_CV.ipynb) compare full
+OOF predictions with existing Ridge, original-99 XGBoost and previous/fixed new blends.
+The new blend pointer is separate from the historical blending round. No test inputs,
+all-data final fit or submission is produced.
 
 ## Focused XGBoost feature-combination decision
 

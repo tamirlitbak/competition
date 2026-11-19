@@ -43,6 +43,18 @@ def validate_pair(ridge, xgboost, assignments, target):
         raise ValueError("Original missing counts differ between parents")
 
 
+def merge_parent_hashes(first, second):
+    """Require common rating/label inputs while allowing extra supplied date predictors."""
+    core = {"train_ratings_all.txt", "train_y_rating.txt"}
+    if not core.issubset(first) or not core.issubset(second):
+        raise ValueError(
+            "Both parents must fingerprint the original ratings and target"
+        )
+    if any(first[name] != second[name] for name in first.keys() & second.keys()):
+        raise ValueError("Parents disagree about an input fingerprint")
+    return {**first, **second}
+
+
 def load_parents(root, config):
     """Verify frozen parent artifacts and the shared ten-fold/data contract."""
     frames, data_hashes, cv_id = {}, None, None
@@ -69,11 +81,10 @@ def load_parents(root, config):
         if file_hash(folder / "config.json") != metadata["config_hash"]:
             raise ValueError("Parent configuration changed")
         if data_hashes is None:
-            data_hashes, cv_id = metadata["data_hashes"], metadata["cv_id"]
-        if metadata["data_hashes"] != data_hashes or metadata["cv_id"] != cv_id:
-            raise ValueError(
-                "Parents must share identical ordered input files and CV ID"
-            )
+            data_hashes, cv_id = dict(metadata["data_hashes"]), metadata["cv_id"]
+        if metadata["cv_id"] != cv_id:
+            raise ValueError("Parents must share the same ordered outer folds")
+        data_hashes = merge_parent_hashes(data_hashes, metadata["data_hashes"])
         frame = pd.read_csv(folder / "oof_predictions.csv")
         metrics = json.loads((folder / "metrics.json").read_text())
         if not np.isclose(
@@ -261,9 +272,9 @@ def main():
         for weight in weights:
             single = deepcopy(config)
             single["model"] = {
-                "key": f"oof_blend_xgb{int(100*weight)}",
+                "key": f"{config.get('model_key_prefix', 'oof_blend')}_xgb{int(100*weight)}",
                 "type": "oof_blend",
-                "name": f"OOF blend: {100*(1-weight):.0f}% Ridge + {100*weight:.0f}% XGBoost",
+                "name": f"{config.get('name_prefix', 'OOF blend')}: {100*(1-weight):.0f}% Ridge + {100*weight:.0f}% XGBoost",
                 "features": "saved_parent_oof",
                 "preprocessing": "average_clipped_parent_predictions",
                 "xgboost_weight": weight,
@@ -280,7 +291,9 @@ def main():
         }
         output = root / "outputs/experiments"
         write_json(output / f"round_{ids[0]}.json", manifest)
-        write_json(output / "oof_blending_round.json", manifest)
+        write_json(
+            output / config.get("round_manifest", "oof_blending_round.json"), manifest
+        )
     print("Saved OOF-only experiments: " + ", ".join(ids))
 
 

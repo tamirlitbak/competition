@@ -65,3 +65,19 @@ row assignments remain under each run's folds/ directory. Candidate checkpoints
 allow unfinished searches to reuse completed candidate/fold evaluations.
 `reports/feature_decision_*/` contains saved comparison/contrast/error tables and
 a figure. `feature_decision_verification.json` records verification scope.
+
+## Full XGBoost 115 run and fixed blends
+
+`experiments/xgb_115_round.json` points to the new full ten-fold model. Each fold's
+`optuna/search_state.bin` preserves completed trials, exact TPE sampler state and
+inner history; `in_progress.bin` preserves completed inner evaluations for the
+active trial. Checksummed atomic files detect corruption and different input rows
+or settings. `progress.json` exposes current inner-only progress. Completed fold
+checksums recursively include these files. Reproduce/resume uses the existing CLI.
+
+`xgb_115_blending_round.json` identifies three derived fixed OOF blends and their
+parent endpoints, preserving the old blending pointer. The new model has full
+10,000-row OOF predictions; blends reuse bounded parent predictions without fitting.
+`reports/xgb115_*/` contains comparisons, per-fold selected parameters, tuning effort,
+errors and training gain importance. `xgb_115_verification.json` records actual
+verification scope; a completed-study restore/refit is not a full search replay.

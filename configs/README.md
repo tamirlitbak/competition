@@ -88,3 +88,16 @@ plus original-rating and user-A-only anchors. Each representation gets the same
 search. No outer-score-based pruning or automatic full ten-fold run occurs.
 Results use a distinct subset ID; full OOF fields stay blank. Two independent
 workers are used, with candidate/outer-fold checkpoints and archived-source resume.
+
+## Full nested XGBoost 115 study
+
+`xgb_115_nested.json` fixes 115 predictors, ten outer/three inner folds, 18 enqueued
+anchors and 24 startup trials, followed by TPE. Each outer study starts at 60 trials
+and extends by 20 only if the latest block improves the previous best inner RMSE by
+at least 0.0002; the guard is 120. Positive L1/gamma values are log-scaled, with a
+separate exact-zero option. All selection and early stopping use clipped RMSE.
+Persistent search records the study/sampler state, ordered-input/settings identity
+and pending inner fits. Historical configurations retain their prior categorical
+penalty behavior. The full-model config freezes reference IDs/hashes and five blend
+weights before training. `xgb_115_blending.json`, created after the parent completes,
+freezes its actual parent IDs/hashes and uses a separate round-manifest path.

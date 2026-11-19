@@ -13,6 +13,7 @@ Read the project summaries in order, or open the latest XGBoost results.
 | Step 3: internal temporal pilot | [TEMPORAL_PILOT_RESULTS.md](TEMPORAL_PILOT_RESULTS.md) | [07_Temporal_Feature_Pilot.ipynb](../notebooks/07_Temporal_Feature_Pilot.ipynb) |
 | Combined user and temporal pilot | [COMBINED_USER_TEMPORAL_RESULTS.md](COMBINED_USER_TEMPORAL_RESULTS.md) | [08_Combined_User_Temporal_Pilot.ipynb](../notebooks/08_Combined_User_Temporal_Pilot.ipynb) |
 | Focused XGBoost feature decision | [XGB_FEATURE_COMPARISON.md](XGB_FEATURE_COMPARISON.md) | [09_XGB_Feature_Comparison.ipynb](../notebooks/09_XGB_Feature_Comparison.ipynb) |
+| Full nested XGBoost 115 | [XGB_115_RESULTS.md](XGB_115_RESULTS.md) | [10_XGBoost_115_Nested_CV.ipynb](../notebooks/10_XGBoost_115_Nested_CV.ipynb) |
 
 The project [README](../README.md) contains setup and experiment instructions;
 [COMPETITION.md](../COMPETITION.md) remains the competition rules document.
@@ -28,6 +29,7 @@ PYTHONPATH=src .venv/bin/python -m competition.report_temporal
 PYTHONPATH=src .venv/bin/python -m competition.report_temporal_pilot
 PYTHONPATH=src .venv/bin/python -m competition.report_combined_pilot
 PYTHONPATH=src .venv/bin/python -m competition.report_feature_decision
+PYTHONPATH=src .venv/bin/python -m competition.report_xgb115
 ```
 
 Future analysis summaries belong in this directory. Keep each generated summary's

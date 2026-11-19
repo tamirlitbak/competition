@@ -200,7 +200,15 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict, 
                     from competition.xgb_optuna import tune_optuna as tuner
                 else:
                     from competition.xgb_tuning import tune_xgboost as tuner
-                fitted, params, search, inner = tuner(x_train, y_train, config["xgboost_search"])
+                if config["xgboost_search"].get("persistent_search", False):
+                    if checkpoint is None:
+                        raise ValueError("Persistent search requires a fold checkpoint directory")
+                    fitted, params, search, inner = tuner(
+                        x_train, y_train, config["xgboost_search"],
+                        checkpoint_dir=checkpoint / "optuna"
+                    )
+                else:
+                    fitted, params, search, inner = tuner(x_train, y_train, config["xgboost_search"])
                 inner["row_id"] = training[inner.row_id.to_numpy()]
                 scores = fitted.get_booster().get_score(importance_type="total_gain")
                 gain = pd.DataFrame({"feature": features.columns,
@@ -231,7 +239,9 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict, 
             if gain is not None:
                 gain.to_csv(checkpoint / "gain.csv", index=False)
             write_json(checkpoint / "complete.json", {
-                path.name: file_hash(path) for path in checkpoint.iterdir() if path.name != "complete.json"})
+                str(path.relative_to(checkpoint)): file_hash(path)
+                for path in checkpoint.rglob("*")
+                if path.is_file() and path != checkpoint / "complete.json"})
         print(f"{config['model']['key']}: completed fold {fold}, RMSE={record['rmse']:.6f}", flush=True)
         return valid, raw_valid, record, search, inner, gain
 

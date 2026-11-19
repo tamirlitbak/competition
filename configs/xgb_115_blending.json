@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "parents": {
+    "ridge": {
+      "experiment_id": "20261111T181708073732Z_ridge_99_12659ee5",
+      "artifact_hashes": {
+        "oof_predictions.csv": "433c735d711372bf3a798cb92b91c4678b8657ab6110cfe761a685a1e9d3bc59",
+        "config.json": "1b793a066c712c54108b78cd1cc83111beddfe31113e7906a45c22018ce9a80b",
+        "metrics.json": "d1fab1888d320de3f3f7b4739bbdac436e1be3a70c8399ff10d2b97242f31f62",
+        "metadata.json": "0fcf8eadd9e8e1fe0655264de99affaa1d6046e78107eceff1a5ed349415628c",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+      }
+    },
+    "xgboost": {
+      "experiment_id": "20261114T194529809456Z_xgb_115_nested_109fe437",
+      "artifact_hashes": {
+        "oof_predictions.csv": "4ce594e49822168cf2bf2abd0f76d1d706eeb20b2b7588c065c25f1028ab60d1",
+        "config.json": "4154ae94f01314e0c20ed1915ae2a49d7cf93ac9d03ffee4263c5d06f65ced6a",
+        "metrics.json": "8411580c09578bd1ba1df1c60feb3e479414596ef2d6267032cfe5d0c1be6196",
+        "metadata.json": "a0fcfae930a59012d34a0e089c63dc0275dd2363a618c952e1cef1e318c9ac57",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+      }
+    }
+  },
+  "xgboost_weights": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "prediction_policy": "weighted average of saved clipped parent predictions, followed by [1,5] clipping",
+  "evaluation_scope": "exploratory_existing_oof; selecting the minimum reuses evaluation labels",
+  "training_budget_minutes": 0,
+  "model_key_prefix": "xgb115_blend",
+  "name_prefix": "New 115 OOF blend",
+  "round_manifest": "xgb_115_blending_round.json",
+  "matched_feature_screen": {
+    "experiment_id": "20261114T183546667750Z_decision_l_a_41abafd6",
+    "artifact_hashes": {
+      "config.json": "1a957e73d0ea4027d73e285c03fb496bb56ebf27638fc158eee90e4286fb155a",
+      "metadata.json": "149a752f708874fbb3117f231ffc2982ceac96556ad3df776cafa8695adf4e9f",
+      "metrics.json": "2aae7ee2f7e396e7aa96630f4ca3b4b7b43f2fbb70d99c47f09a070c228c778c",
+      "partial_validation_predictions.csv": "945fddadfd6e1276c1b6417e4c79994e57de0cb8a5ce3d26fa3971d0c78618ee",
+      "fold_metrics.csv": "ccde8cb028338c4447187fab2413f6750c016d7ec46297c0a6d5cd0d2c8efa51",
+      "feature_columns.json": "16f179579b19c30c886f2f561efd456be03fff693f4f78afe31e0f14d1d02a7b"
+    }
+  }
+}
