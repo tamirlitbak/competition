@@ -1,0 +1,22 @@
+{
+  "runs": {
+    "Proxy films only": "20261130T172310280158Z_bagged_proxy_in_e2_6ecfb916",
+    "Session kernel only": "20261130T172310835283Z_bagged_kernel_in_e2_026c3d64",
+    "Both components": "20261130T172311339791Z_bagged_both_in_e2_ed740515"
+  },
+  "archived_fold_checks": [
+    {
+      "experiment_id": "20261130T171704747962Z_cf_proxy_boost_bag1_0759063e",
+      "outer_fold": 1,
+      "validation_rows": 1000,
+      "max_absolute_prediction_difference": 0
+    },
+    {
+      "experiment_id": "20261130T171714163994Z_cf_session_kernel_wide_bag1_a01df5b8",
+      "outer_fold": 1,
+      "validation_rows": 1000,
+      "max_absolute_prediction_difference": 0
+    }
+  ],
+  "joint_replay_id": "20261130T172348160913Z_bagged_both_in_e2_7d90b9ed"
+}

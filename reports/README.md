@@ -1,7 +1,10 @@
 # Analysis summaries
 
-Read the project summaries in order, or open the latest collaborative filtering results.
+Use the [submission index](../outputs/submissions/README.md) to find a prediction file, its experiment and its report by ensemble number.
+[Ensemble 3](../outputs/submissions/README.md#ensemble-3-submission-receipt) was submitted on November 30, 2026. Its official test RMSE is pending.
 For the equations, architectures and a worked submission example, see the [collaborative model guide](COLLABORATIVE_MODEL_GUIDE.md).
+[Scored submission and follow-up experiments](ENSEMBLE_FOLLOWUP_RESULTS.md) records the official result and the two subsequent OOF comparisons.
+[Ensemble 2 research](TARGET_AWARE_RESEARCH.md) compares its candidates with [Ensemble 1](COLLABORATIVE_FILTERING_RESULTS.md) and identifies the selected local file.
 
 | Stage | Summary | Executed notebook |
 | --- | --- | --- |
@@ -16,6 +19,13 @@ For the equations, architectures and a worked submission example, see the [colla
 | Focused XGBoost feature decision | [XGB_FEATURE_COMPARISON.md](XGB_FEATURE_COMPARISON.md) | [09_XGB_Feature_Comparison.ipynb](../notebooks/09_XGB_Feature_Comparison.ipynb) |
 | Full nested XGBoost 115 | [XGB_115_RESULTS.md](XGB_115_RESULTS.md) | [10_XGBoost_115_Nested_CV.ipynb](../notebooks/10_XGBoost_115_Nested_CV.ipynb) |
 | Collaborative filtering and local submission | [COLLABORATIVE_FILTERING_RESULTS.md](COLLABORATIVE_FILTERING_RESULTS.md) | [11_Collaborative_Filtering.ipynb](../notebooks/11_Collaborative_Filtering.ipynb) |
+| Personal proxy-film errors and Ensemble 1 | [PROXY_ERROR_RESULTS.md](PROXY_ERROR_RESULTS.md) | — |
+| TabM and Ridge with movie-quarter ratings | [PERIOD_TABM_RESULTS.md](PERIOD_TABM_RESULTS.md) | — |
+| Joint modeling of stars and rating availability | [OBSERVATION_MODEL_RESULTS.md](OBSERVATION_MODEL_RESULTS.md) | — |
+| Focused subsample averaging of two ensemble components | [COMPONENT_BAGGING_RESULTS.md](COMPONENT_BAGGING_RESULTS.md) | — |
+| Paired movie preferences and transfer to target stars | [PAIRWISE_PREFERENCE_RESULTS.md](PAIRWISE_PREFERENCE_RESULTS.md) | — |
+| Shared errors, genre preferences and ensemble calibration | [SHARED_ERROR_RESULTS.md](SHARED_ERROR_RESULTS.md) | — |
+| TabPFN-3.5-Fast and the two fixed blends | [TABPFN_RESULTS.md](TABPFN_RESULTS.md) | — |
 
 The project [README](../README.md) contains setup and experiment instructions;
 [COMPETITION.md](../COMPETITION.md) remains the competition rules document.
@@ -33,6 +43,7 @@ PYTHONPATH=src .venv/bin/python -m competition.report_combined_pilot
 PYTHONPATH=src .venv/bin/python -m competition.report_feature_decision
 PYTHONPATH=src .venv/bin/python -m competition.report_xgb115
 PYTHONPATH=src .venv/bin/python -m competition.report_research
+PYTHONPATH=src .venv/bin/python -m competition.report_target_research
 ```
 
 Future analysis summaries belong in this directory. Keep each generated summary's

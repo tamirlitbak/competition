@@ -1,0 +1,28 @@
+{
+  "models": {
+    "period_ridge_base115": {
+      "ensemble_1": "20261130T175419410818Z_period_ridge_base115_ensemble_1_20_5b5eadd9",
+      "ensemble_2": "20261130T175419838655Z_period_ridge_base115_ensemble_2_20_f0f2e3cb",
+      "standalone": "20261130T175123084726Z_period_ridge_base115_4588d748"
+    },
+    "period_ridge_quarter": {
+      "ensemble_1": "20261130T175420174167Z_period_ridge_quarter_ensemble_1_20_1d8390a9",
+      "ensemble_2": "20261130T175420508301Z_period_ridge_quarter_ensemble_2_20_123a08b5",
+      "standalone": "20261130T175125213481Z_period_ridge_quarter_30e87e34"
+    },
+    "tabm_base115": {
+      "ensemble_1": "20261130T175420861659Z_tabm_base115_ensemble_1_20_cf3083a8",
+      "ensemble_2": "20261130T175421202531Z_tabm_base115_ensemble_2_20_f440e54b",
+      "standalone": "20261130T175128943462Z_tabm_base115_b9946016"
+    },
+    "tabm_quarter": {
+      "ensemble_1": "20261130T175421532770Z_tabm_quarter_ensemble_1_20_5bbd62b0",
+      "ensemble_2": "20261130T175421867451Z_tabm_quarter_ensemble_2_20_2d7288a6",
+      "standalone": "20261130T175223513575Z_tabm_quarter_ddfb22f3"
+    }
+  },
+  "references": {
+    "ensemble_1": "20261118T181827393430Z_cf_nested_portfolio_77ba63a4",
+    "ensemble_2": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6"
+  }
+}

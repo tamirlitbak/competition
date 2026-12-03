@@ -1,5 +1,7 @@
 # Generated outputs
 
+Use the [submission index](submissions/README.md) to find a submitted prediction file by ensemble number and trace it to its scored experiment.
+
 - `experiments/experiment_log.csv`: completed runs, appended automatically.
 - `experiments/<experiment_id>/`: exact configuration, source/environment records,
   fold scores, raw and clipped OOF predictions, and any inner-search results.
@@ -83,6 +85,6 @@ verification scope; a completed-study restore/refit is not a full search replay.
 
 ## Collaborative filtering and submission artifacts
 
-`experiments/research_ensemble_round.json` points to the latest completed nested ensemble. Its run directory contains the original-order OOF predictions, per-fold weights, configurations, source snapshot and the internal calibration predictions with row IDs. A completed internal parent or fold can be resumed from its verified checkpoint.
+`experiments/research_ensemble_round.json` identifies the Ensemble 1 round. The Ensemble 2 round is recorded in `experiments/occasion_portfolio_round.json`. The submission index pins the exact selected experiment from each round. Its run directory contains the original-order OOF predictions, per-fold weights, configurations, source snapshot and the internal calibration predictions with row IDs. A completed internal parent or fold can be resumed from its verified checkpoint.
 
 `submissions/ENSEMBLE_ID/predictions.txt` contains one continuous rating per test row. Adjacent files preserve the component predictions, deployed weights, refit settings and checksums. A repeated export validates and reuses the existing file. The local export does not write to the course's Google Sheet.

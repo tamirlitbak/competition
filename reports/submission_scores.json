@@ -1,0 +1,16 @@
+[
+  {
+    "experiment_id": "20261118T181827393430Z_cf_nested_portfolio_77ba63a4",
+    "prediction_sha256": "199c49e7a5735a6b8b988d156a946142d7f866e78dc3b31c73238df1cf3f1003",
+    "test_rmse": 0.74068,
+    "reported_on": "2026-11-20",
+    "source": "Official course score as communicated by the team"
+  },
+  {
+    "experiment_id": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "prediction_sha256": "f821935d1a62ae41296824d53f021f1349ac37364e77ae7e8e22168e55898667",
+    "test_rmse": 0.74074,
+    "reported_on": "2026-11-27",
+    "source": "Official course score as communicated by the team"
+  }
+]

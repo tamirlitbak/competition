@@ -1,0 +1,19 @@
+{
+  "runs": {
+    "Ensemble 2": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "Existing residual CatBoost": "20261118T180329382438Z_cf_cat_resid_d0343f1a",
+    "No pair training": "20261130T165909964918Z_cf_pairwise_control_de0d862c",
+    "Pair-pretrained": "20261130T170126343644Z_cf_pairwise_pretrained_241bedd0",
+    "20% control": "20261130T170244969273Z_cf_pairwise_control_blend20_6bd9cf68",
+    "20% pretrained": "20261130T170521926550Z_cf_pairwise_pretrained_blend20_c612ae83",
+    "Nested control": "20261130T170253119372Z_cf_pairwise_control_nested_999787a5",
+    "Nested pretrained": "20261130T170511822919Z_cf_pairwise_pretrained_nested_a5635b2c"
+  },
+  "archived_source_check": {
+    "experiment_id": "20261130T170126343644Z_cf_pairwise_pretrained_241bedd0",
+    "outer_fold": 1,
+    "validation_users": 1000,
+    "max_abs_clipped_prediction_difference": 0,
+    "sampled_pairs_hash_and_metrics_matched": true
+  }
+}

@@ -2,13 +2,15 @@
 
 Predict each user's rating of *Miss Congeniality*. Lower RMSE is better. See
 [COMPETITION.md](COMPETITION.md), [EDA_SUMMARY.md](reports/EDA_SUMMARY.md), and
-[COLLABORATIVE_FILTERING_RESULTS.md](reports/COLLABORATIVE_FILTERING_RESULTS.md) for the task, data findings and latest submission study.
+[COLLABORATIVE_FILTERING_RESULTS.md](reports/COLLABORATIVE_FILTERING_RESULTS.md) for the task, data findings and first submitted ensemble.
+
+Open the [submission index](outputs/submissions/README.md) to find **Ensemble 1** (collaborative filtering) and **Ensemble 2** (session kernels and proxy films), their prediction filenames, experiment IDs, and course scores.
 
 All analysis summaries are collected in [reports/](reports/README.md).
 
 ## Collaborative filtering and local submission
 
-The latest [report](reports/COLLABORATIVE_FILTERING_RESULTS.md) and [executed notebook](notebooks/11_Collaborative_Filtering.ipynb) compare movie factors, temporal neighborhoods, ordinal models, masked multi-task learning and boosted models. The nested ensemble reuses the existing ten outer folds and frozen parent predictions. Install the optional research dependencies with `.venv/bin/python -m pip install -e '.[recommender]'`.
+The [Ensemble 1 report](reports/COLLABORATIVE_FILTERING_RESULTS.md) and [executed notebook](notebooks/11_Collaborative_Filtering.ipynb) compare movie factors, temporal neighborhoods, ordinal models, masked multi-task learning and boosted models. The nested ensemble reuses the existing ten outer folds and frozen parent predictions. Install the optional research dependencies with `.venv/bin/python -m pip install -e '.[recommender]'`.
 
 ```bash
 PYTHONPATH=src .venv/bin/python -m competition.train --config configs/research_ensemble.json

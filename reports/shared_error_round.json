@@ -1,0 +1,34 @@
+{
+  "discovery_folds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "followup_folds": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "reference": "Ensemble 2",
+  "runs": {
+    "Ensemble 1": "20261118T181827393430Z_cf_nested_portfolio_77ba63a4",
+    "Ensemble 2": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "Personal stars": "20261127T151502455359Z_cf_personal_stars_14b60032",
+    "20% personal stars": "20261127T151615187322Z_cf_personal_stars_blend20_398f3cac",
+    "Calendar and coverage": "20261127T151317805670Z_cf_calendar_coverage_0d871f08",
+    "Genre CatBoost": "20261127T151956917202Z_cf_genre_preference_ff777b73",
+    "20% genre CatBoost": "20261127T152221629659Z_cf_genre_blend20_270bd828",
+    "Nested genre ensemble": "20261127T152212045927Z_cf_genre_portfolio_ae4dd4b3",
+    "Personalized ensemble weights": "20261127T152146476927Z_cf_profile_weights_900a725f",
+    "Fixed 115 XGBoost": "20261127T152600301033Z_cf_fixed_115_boost_5ecb595c",
+    "Matched fixed shares": "20261127T152712387457Z_cf_fixed_anchor_control_acd834a6",
+    "All weights learned": "20261127T152702799513Z_cf_all_weights_learned_8b0a220e"
+  },
+  "genre_order_verification": "20261127T151721482111Z_cf_genre_preference_d0324cca",
+  "matched_genre_control": "20261118T180329382438Z_cf_cat_resid_d0343f1a",
+  "incomplete_solver_attempt": "20261127T151237996597Z_cf_personal_stars_c2961603"
+}

@@ -21,3 +21,4 @@ dist/
 !/outputs/experiments/.gitkeep
 /outputs/submissions/*
 !/outputs/submissions/.gitkeep
+!/outputs/submissions/README.md

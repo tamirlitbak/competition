@@ -1,6 +1,6 @@
 # Collaborative filtering and local submission
 
-The nested ensemble reached **0.744871 OOF RMSE**, improving on the previous 0.752460 by 0.007588 on the same 10,000 users. It improved in **10/10** matched folds. The strongest individual challenger was **CatBoost correction of collaborative ridge** at **0.747433**. The difference between the ensemble's OOF result and 0.740000 is +0.004871. The hidden test score is pending course evaluation.
+The nested ensemble reached **0.744871 OOF RMSE**, improving on the previous 0.752460 by 0.007588 on the same 10,000 users. It improved in **10/10** matched folds. The strongest individual challenger was **CatBoost correction of collaborative ridge** at **0.747433**. The difference between the ensemble's OOF result and 0.740000 is +0.004871. Official hidden-test RMSE: **0.74068**. The team reported the course result on 2026-11-20 for this exact prediction file. Signed difference from 0.74000 (test RMSE minus target): **+0.00068**. [Submission score record](submission_scores.json)
 
 ## Results on the shared outer folds
 

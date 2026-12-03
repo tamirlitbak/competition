@@ -1,0 +1,25 @@
+{
+  "reference": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+  "stages": {
+    "Fixed duration": {
+      "Control": {
+        "blend": "20261130T173746779363Z_cf_observation_control_blend20_012b9431",
+        "standalone": "20261130T173327263586Z_cf_observation_control_197ad014"
+      },
+      "Joint": {
+        "blend": "20261130T173747200303Z_cf_observation_joint_blend20_f8275ffe",
+        "standalone": "20261130T173405529570Z_cf_observation_joint_64856a02"
+      }
+    },
+    "Inner stopping": {
+      "Control": {
+        "blend": "20261130T173747528428Z_cf_observation_control_stopping_blend20_60f7147f",
+        "standalone": "20261130T173536469080Z_cf_observation_control_stopping_bdff4f52"
+      },
+      "Joint": {
+        "blend": "20261130T173747878812Z_cf_observation_joint_stopping_blend20_193ed7c6",
+        "standalone": "20261130T173628470611Z_cf_observation_joint_stopping_8b232b8f"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "incumbent": "20261118T181827393430Z_cf_nested_portfolio_77ba63a4",
+  "runs": {
+    "Joint target-inclusive matrix factorization": "20261120T141746002159Z_cf_target_factor_981da33b",
+    "Taste and chronology kernel (initial range)": "20261120T141957699468Z_cf_session_kernel_63cd4acc",
+    "Taste and chronology kernel (expanded range)": "20261120T142517939858Z_cf_session_kernel_wide_9541dd98",
+    "Transfer from similar films": "20261120T142230614031Z_cf_proxy_boost_1a2f6217",
+    "Conditional categorical energy model": "20261120T142721297012Z_cf_conditional_energy_c71c2e57",
+    "Within-occasion kernel": "20261120T143032703487Z_cf_occasion_kernel_32047f62",
+    "Nine-member nested ensemble": "20261120T142717518720Z_cf_kernel_proxy_portfolio_d3ffb31d",
+    "Ten-member nested ensemble": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "Ten-member ensemble with rating-scale calibration": "20261120T143623206801Z_cf_scale_portfolio_62adb455"
+  },
+  "recommended": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6"
+}
