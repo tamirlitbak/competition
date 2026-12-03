@@ -118,7 +118,7 @@ def generate(root):
         old = rmse(y[keep], scores["Ensemble 2"][keep])
         new = rmse(y[keep], scores["Both components"][keep])
         rows.append(f"| {label} | {keep.sum():,} | {old:.6f} | {new:.6f} | {old-new:+.6f} |")
-    rows += ["", "## Decision", "",
+    rows += ["", "## Decision before submission", "",
              "Keep the submitted ensembles as the official references. The primary gain spans both improvement "
              "and deterioration within its paired uncertainty interval. The proxy-only change is worth retaining "
              "as a candidate for a future ensemble. Extensive sampling of additional members or a new submission "
@@ -149,6 +149,17 @@ def generate(root):
              f"{len(y):,} users (ledger ID `{replay_id}`). Archived first-draw fits for the first outer fold "
              "of each component were also repeated. The maximum absolute difference was zero in each set of "
              "1,000 held-out predictions. The run index records these two checks.", ""]
+    official = {row["experiment_id"]: row for row in read_json(root / "reports/submission_scores.json")}
+    proxy_result = official.get(ids["Proxy films only"])
+    if proxy_result is not None:
+        test_rmse = proxy_result["test_rmse"]
+        parent_test_rmse = official[plan["baseline_id"]]["test_rmse"]
+        rows += ["## Official submission result", "",
+                 f"The team reported a test RMSE of **{test_rmse:.5f}** for Ensemble 3 "
+                 f"on {proxy_result['reported_on']}. The submitted version averaged the proxy-film component only. "
+                 f"Its OOF RMSE was {rmse(y, scores['Proxy films only']):.6f}. "
+                 f"The test RMSE difference from Ensemble 2 was {test_rmse - parent_test_rmse:+.5f}. "
+                 "[Official scores](submission_scores.json)", ""]
     return "\n".join(rows)
 
 

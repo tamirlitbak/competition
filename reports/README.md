@@ -1,7 +1,7 @@
 # Analysis summaries
 
 Use the [submission index](../outputs/submissions/README.md) to find a prediction file, its experiment and its report by ensemble number.
-[Ensemble 3](../outputs/submissions/README.md#ensemble-3-submission-receipt) was submitted on November 30, 2026. Its official test RMSE is pending.
+[Ensemble 3](../outputs/submissions/README.md#ensemble-3-submission-receipt) was submitted on November 30, 2026. Its official test RMSE was **0.74092**. Ensemble 1 holds the best official score so far at **0.74068**.
 For the equations, architectures and a worked submission example, see the [collaborative model guide](COLLABORATIVE_MODEL_GUIDE.md).
 [Scored submission and follow-up experiments](ENSEMBLE_FOLLOWUP_RESULTS.md) records the official result and the two subsequent OOF comparisons.
 [Ensemble 2 research](TARGET_AWARE_RESEARCH.md) compares its candidates with [Ensemble 1](COLLABORATIVE_FILTERING_RESULTS.md) and identifies the selected local file.

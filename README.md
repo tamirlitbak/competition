@@ -4,7 +4,7 @@ Predict each user's rating of *Miss Congeniality*. Lower RMSE is better. See
 [COMPETITION.md](COMPETITION.md), [EDA_SUMMARY.md](reports/EDA_SUMMARY.md), and
 [COLLABORATIVE_FILTERING_RESULTS.md](reports/COLLABORATIVE_FILTERING_RESULTS.md) for the task, data findings and first submitted ensemble.
 
-Open the [submission index](outputs/submissions/README.md) to find **Ensemble 1** (collaborative filtering) and **Ensemble 2** (session kernels and proxy films), their prediction filenames, experiment IDs, and course scores.
+Open the [submission index](outputs/submissions/README.md) to find the prediction filenames, experiment IDs, and official course scores for all three submitted ensembles.
 
 All analysis summaries are collected in [reports/](reports/README.md).
 

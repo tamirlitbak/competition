@@ -6,7 +6,7 @@ Open the prediction file beside this index in PyCharm or Finder. Each filename i
 | --- | --- | ---: | ---: | --- |
 | [Ensemble 1 · Collaborative filtering](../../reports/COLLABORATIVE_FILTERING_RESULTS.md) | `ensemble_01_collaborative.txt` | 0.744871 | 0.74068 | [Collaborative ensemble](../../configs/research_ensemble.json) |
 | [Ensemble 2 · Session kernels and proxy films](../../reports/TARGET_AWARE_RESEARCH.md) | `ensemble_02_kernels_and_proxy_films.txt` | 0.744392 | 0.74074 | [Occasion ensemble](../../configs/occasion_portfolio.json) |
-| [Ensemble 3 · Proxy-film averaging](../../reports/COMPONENT_BAGGING_RESULTS.md) | [ensemble_03_proxy_film_bagging.txt](ensemble_03_proxy_film_bagging.txt) | 0.744270 | **Pending** | [Component bagging](../../configs/focused_component_bagging.json) |
+| [Ensemble 3 · Proxy-film averaging](../../reports/COMPONENT_BAGGING_RESULTS.md) | `ensemble_03_proxy_film_bagging.txt` | 0.744270 | 0.74092 | [Component bagging](../../configs/focused_component_bagging.json) |
 
 Ensemble 1 combined seven predictors. Ensemble 2 added two models based on user similarity and a model that learns from related films. Ensemble 3 retains the Ensemble 2 weights and averages the proxy-film component across training samples. The [course score record](../../reports/submission_scores.json) contains the official results received so far.
 
@@ -22,7 +22,7 @@ Search for the ID in `outputs/experiments/experiment_log.csv`. The matching dire
 
 ## Ensemble 3 submission receipt
 
-Submitted on November 30, 2026 to `Predictions!A1:A2931`. Column A was empty before submission. A fresh export from the saved sheet matched all 2,931 local values in source order to within 1e-14. Columns B through D matched the pre-submission export exactly. The official test RMSE is pending.
+Submitted on November 30, 2026 to `Predictions!A1:A2931`. Column A was empty before submission. A fresh export from the saved sheet matched all 2,931 local values in source order to within 1e-14. Columns B through D matched the pre-submission export exactly. The team reported an official test RMSE of **0.74092** on December 3, 2026.
 
 Prediction file SHA-256: `e4a907397d2149d8a0832b8bd21a488bf387888a0cba87444e0aa78d06be986f`.
 

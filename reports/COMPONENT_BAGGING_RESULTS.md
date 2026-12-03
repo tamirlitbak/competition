@@ -42,7 +42,7 @@ The earlier exploratory calculation mixed eight adjustable members on users with
 | At least two | 6,770 | 0.734421 | 0.734338 | +0.000083 |
 | Zero or one | 3,230 | 0.764872 | 0.764926 | -0.000054 |
 
-## Decision
+## Decision before submission
 
 Keep the submitted ensembles as the official references. The primary gain spans both improvement and deterioration within its paired uncertainty interval. The proxy-only change is worth retaining as a candidate for a future ensemble. Extensive sampling of additional members or a new submission has little support from this experiment alone.
 
@@ -64,3 +64,7 @@ PYTHONPATH=src .venv/bin/python -m competition.report_component_bagging
 ```
 
 Verification included replaying the joint comparison from its archived configuration across all 10,000 users (ledger ID `20261130T172348160913Z_bagged_both_in_e2_7d90b9ed`). Archived first-draw fits for the first outer fold of each component were also repeated. The maximum absolute difference was zero in each set of 1,000 held-out predictions. The run index records these two checks.
+
+## Official submission result
+
+The team reported a test RMSE of **0.74092** for Ensemble 3 on 2026-12-03. The submitted version averaged the proxy-film component only. Its OOF RMSE was 0.744270. The test RMSE difference from Ensemble 2 was +0.00018. [Official scores](submission_scores.json)

@@ -12,5 +12,12 @@
     "test_rmse": 0.74074,
     "reported_on": "2026-11-27",
     "source": "Official course score as communicated by the team"
+  },
+  {
+    "experiment_id": "20261130T172310280158Z_bagged_proxy_in_e2_6ecfb916",
+    "prediction_sha256": "e4a907397d2149d8a0832b8bd21a488bf387888a0cba87444e0aa78d06be986f",
+    "test_rmse": 0.74092,
+    "reported_on": "2026-12-03",
+    "source": "Official course score as communicated by the team"
   }
 ]
