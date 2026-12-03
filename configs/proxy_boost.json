@@ -1,0 +1,24 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "round_manifest": "proxy_boost_round.json",
+  "models": [
+    {
+      "key": "cf_proxy_boost",
+      "name": "Shared residual boosting across related movie queries",
+      "type": "proxy_boost",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "proxies": 8,
+        "proxy_fraction": 0.42,
+        "target_weight": 3,
+        "trees": 820,
+        "seed": 42
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "random_state": 42,
+    "shuffle": true
+  },
+  "outer_workers": 1,
+  "temporal_features": {
+    "near_window_days": 30,
+    "minimum_side_count": 3,
+    "weight_half_life_days": 90,
+    "date_origin": "1997-01-01"
+  },
+  "model": {
+    "key": "tabpfn_35_fast_115",
+    "name": "TabPFN-3.5-Fast on 115 rating and user features",
+    "type": "tabpfn",
+    "features": "temporal_local_ratings_user_a",
+    "preprocessing": "native_missing",
+    "checkpoint_version": "v3.5-fast",
+    "parameters": {
+      "device": "mps",
+      "random_state": 42,
+      "n_estimators": 4,
+      "n_preprocessing_jobs": 1
+    }
+  },
+  "pilot": {
+    "outer_fold": 1,
+    "reference_weight_for_tabpfn": 0.25,
+    "comparisons": [
+      "20261118T181827393430Z_cf_nested_portfolio_77ba63a4",
+      "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6"
+    ]
+  }
+}

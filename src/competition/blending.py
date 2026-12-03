@@ -57,6 +57,14 @@ def merge_parent_hashes(first, second):
 
 def load_parents(root, config):
     """Verify frozen parent artifacts and the shared ten-fold/data contract."""
+    roles = config.get("blend_roles", ["ridge", "xgboost"])
+    if len(roles) != 2 or len(set(roles)) != 2 or set(roles) != set(config["parents"]):
+        raise ValueError("A fixed blend requires two distinct named parents")
+    return load_named_parents(root, config, roles)
+
+
+def load_named_parents(root, config, roles):
+    """Verify an ordered collection of saved predictions against the same users and folds."""
     frames, data_hashes, cv_id = {}, None, None
     target = np.loadtxt(root / "data/raw/train_y_rating.txt")
     if target.shape != (10000,) or not np.isin(target, [1, 2, 3, 4, 5]).all():
@@ -65,7 +73,7 @@ def load_parents(root, config):
     if config["cv"] != expected_cv:
         raise ValueError("Use the existing shuffled seed-42 ten-fold protocol")
     assignments = make_fold_assignments(len(target), config["cv"])
-    for role in ["ridge", "xgboost"]:
+    for role in roles:
         parent = config["parents"][role]
         eid = parent["experiment_id"]
         if Path(eid).name != eid:
@@ -97,7 +105,8 @@ def load_parents(root, config):
     for name, digest in data_hashes.items():
         if file_hash(root / "data/raw" / name) != digest:
             raise ValueError("Original training input changed")
-    validate_pair(frames["ridge"], frames["xgboost"], assignments, target)
+    for frame in frames.values():
+        validate_pair(frames[roles[0]], frame, assignments, target)
     return frames, data_hashes, cv_id
 
 
@@ -151,16 +160,29 @@ def blend_scores(reference, prediction):
 def run_blend(root, config, reproduction_of=None):
     """Use the existing source snapshot and append-only ledger for a derived experiment."""
     started = time.perf_counter()
-    parents, hashes, cv_id = load_parents(root, config)
-    weight = config["model"]["xgboost_weight"]
-    if weight not in config["xgboost_weights"] or weight in [0, 1]:
-        raise ValueError(
-            "Register only prespecified non-endpoint blends; reuse parent IDs"
+    if config.get("mode") == "component_bagging":
+        from competition.component_bagging import prepare_bagged_ensemble
+        reference, prediction, hashes, cv_id, parameters = prepare_bagged_ensemble(root, config)
+    else:
+        parents, hashes, cv_id = load_parents(root, config)
+        reference_role, candidate_role = config.get("blend_roles", ["ridge", "xgboost"])
+        weight = config["model"][f"{candidate_role}_weight"]
+        if weight not in config[f"{candidate_role}_weights"] or weight in [0, 1]:
+            raise ValueError(
+                "Register only prespecified non-endpoint blends; reuse parent IDs"
+            )
+        reference = parents[reference_role]
+        prediction = blend_predictions(
+            reference.prediction, parents[candidate_role].prediction, weight
         )
-    reference = parents["ridge"]
-    prediction = blend_predictions(
-        reference.prediction, parents["xgboost"].prediction, weight
-    )
+        parameters = {
+            f"{candidate_role}_weight": weight,
+            f"{reference_role}_weight": 1 - weight,
+            "parent_experiment_ids": {
+                role: parent["experiment_id"]
+                for role, parent in config["parents"].items()
+            },
+        }
     folds, metrics = blend_scores(reference, prediction)
     oof = reference.copy()
     # Here raw means before FINAL clipping of the bounded-parent blend, not a blend
@@ -180,14 +202,6 @@ def run_blend(root, config, reproduction_of=None):
         )
     folder, metadata = start_experiment(root, config, cv_id, hashes, reproduction_of)
     try:
-        parameters = {
-            "xgboost_weight": weight,
-            "ridge_weight": 1 - weight,
-            "parent_experiment_ids": {
-                role: parent["experiment_id"]
-                for role, parent in config["parents"].items()
-            },
-        }
         oof.to_csv(folder / "oof_predictions.csv", index=False, float_format="%.17g")
         folds.to_csv(folder / "fold_metrics.csv", index=False, float_format="%.17g")
         reference[["row_id", "source_row", "fold"]].to_csv(
@@ -262,13 +276,19 @@ def main():
     root = args.root.resolve()
     path = args.config if args.config.is_absolute() else root / args.config
     config = json.loads(path.read_text())
+    if "model" in config:
+        # A frozen single-blend configuration already specifies its labels and weight.
+        with threadpool_limits(limits=1):
+            experiment_id = run_blend(root, config, args.reproduction_of)
+        print("Saved OOF-only experiment: " + experiment_id)
+        return
+    if config.get("mode") == "component_bagging":
+        from competition.component_bagging import run_round
+        print("Saved focused bagging comparison:", run_round(root, config))
+        return
     ids = []
     with threadpool_limits(limits=1):
-        weights = (
-            [config["model"]["xgboost_weight"]]
-            if "model" in config
-            else [w for w in config["xgboost_weights"] if w not in [0, 1]]
-        )
+        weights = [w for w in config["xgboost_weights"] if w not in [0, 1]]
         for weight in weights:
             single = deepcopy(config)
             single["model"] = {

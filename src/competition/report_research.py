@@ -151,9 +151,25 @@ def write_report(root):
     previous = scores.loc[REFERENCE]
     winners = int((paired.gain > 0).sum())
     individual = scores.drop(index=[FINAL, REFERENCE, "xgb_115_nested"]).iloc[0]
+    feedback = "The hidden test score is pending course evaluation."
+    registry = root / "reports/submission_scores.json"
+    if registry.exists():
+        for receipt in read_json(registry):
+            if receipt["experiment_id"] == export["experiment_id"]:
+                if receipt["prediction_sha256"] != export["prediction_sha256"]:
+                    raise ValueError("Course score refers to different predictions")
+                score = receipt["test_rmse"]
+                feedback = (
+                    f"Official hidden-test RMSE: **{score:.5f}**. "
+                    f"The team reported the course result on {receipt['reported_on']} "
+                    f"for this exact prediction file. Signed difference from 0.74000 "
+                    f"(test RMSE minus target): **{score - 0.74:+.5f}**. "
+                    "[Submission score record](submission_scores.json)"
+                )
+                break
     content = f"""# Collaborative filtering and local submission
 
-The nested ensemble reached **{best.OOF_RMSE:.6f} OOF RMSE**, improving on the previous {previous.OOF_RMSE:.6f} by {best.gain_vs_previous:.6f} on the same 10,000 users. It improved in **{winners}/10** matched folds. The strongest individual challenger was **{individual.method}** at **{individual.OOF_RMSE:.6f}**. The difference between the ensemble's OOF result and 0.740000 is {best.OOF_RMSE-.74:+.6f}. The hidden test score is pending course evaluation.
+The nested ensemble reached **{best.OOF_RMSE:.6f} OOF RMSE**, improving on the previous {previous.OOF_RMSE:.6f} by {best.gain_vs_previous:.6f} on the same 10,000 users. It improved in **{winners}/10** matched folds. The strongest individual challenger was **{individual.method}** at **{individual.OOF_RMSE:.6f}**. The difference between the ensemble's OOF result and 0.740000 is {best.OOF_RMSE-.74:+.6f}. {feedback}
 
 ## Results on the shared outer folds
 

@@ -1,0 +1,139 @@
+{
+  "mode": "nested_cf_ensemble",
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "model": {
+    "key": "cf_all_weights_learned",
+    "name": "Ten-member ensemble with jointly calibrated weights",
+    "type": "nested_blend",
+    "features": "Collaborative, temporal and boosted predictions",
+    "preprocessing": "Bounded parent predictions; training-only weight calibration"
+  },
+  "members": [
+    "cf_cat_direct",
+    "cf_cat_resid",
+    "cf_covariance",
+    "cf_multiview",
+    "cf_session_mf",
+    "cf_session_kernel_wide",
+    "cf_proxy_boost",
+    "cf_occasion_kernel",
+    "cf_fixed_115_boost",
+    "cf_attention"
+  ],
+  "fixed_weights": {},
+  "anchor": "cf_fixed_115_boost",
+  "weight_penalty": 0.002,
+  "calibration_split": {
+    "n_splits": 1,
+    "test_size": 0.25,
+    "random_state": 711
+  },
+  "comparison_experiments": {
+    "cf_cat_direct": "20261118T180132027579Z_cf_cat_direct_ac3ccb65",
+    "cf_cat_resid": "20261118T180329382438Z_cf_cat_resid_d0343f1a",
+    "cf_covariance": "20261118T175903088707Z_cf_covariance_cc3964b0",
+    "cf_multiview": "20261118T180916986357Z_cf_multiview_526836ef",
+    "cf_session_mf": "20261118T181301200811Z_cf_session_mf_0232f1c5",
+    "cf_attention": "20261118T180747897531Z_cf_attention_948b0d72",
+    "incumbent": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "cf_session_kernel_wide": "20261120T142517939858Z_cf_session_kernel_wide_9541dd98",
+    "cf_proxy_boost": "20261120T142230614031Z_cf_proxy_boost_1a2f6217",
+    "cf_occasion_kernel": "20261120T143032703487Z_cf_occasion_kernel_32047f62",
+    "cf_fixed_115_boost": "20261127T152600301033Z_cf_fixed_115_boost_5ecb595c"
+  },
+  "parent_hashes": {
+    "cf_cat_direct": {
+      "config.json": "921fab5ef59038977e79b8da46b41699a61bc40d422b90d423caf9c7ebad97cd",
+      "oof_predictions.csv": "fd2ebe326d4339d49a31e5ab920192d0c743ca36811ae99a823689d01a7c4f99",
+      "metrics.json": "e67458cfde04c5ea59d68e7cbdca3a34163d2ad91263eb84e3e5c33813b84bc6",
+      "fold_metrics.csv": "4b978fde3f991c9d722ceeb5f37bf9dc15d2ad336bb88462d26e3362d13d5e10",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_cat_resid": {
+      "config.json": "39a2f9b31512c793fc9b9d92f5d61b1e896c14b5b5a007ff2ad4e7f7324bdbbb",
+      "oof_predictions.csv": "555e4e43e452af00bcbbc860e73eb37a922946d4e651a58fe02fed54de00953c",
+      "metrics.json": "ab51b0a8e23f9d862cfb321d8dc26a0bcd28cbd2f25f3146abc87003d7be9bb9",
+      "fold_metrics.csv": "0e13d78a235069316d05d9fa87d6d97d799065774dfd7f8a90ecb8834a521bc8",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_covariance": {
+      "config.json": "9bb8d56c025106cf429405419469f93c254ecc566ee01c75f5bbafdb9a95eb8e",
+      "oof_predictions.csv": "0dcd85d4c38ba37c3b8046dcef141cd7b9b27cf88f580dd3341e00c87215d5b2",
+      "metrics.json": "168ddbed337b01503c5fd52ac57bc328cdd41b727180e0ddc1734c89334fd3fc",
+      "fold_metrics.csv": "6896eb9c20b28b121241d526a6cef1806fdeebc5c20263e9da2839d266377855",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_multiview": {
+      "config.json": "462d88734803efa2e0468ea96bc191b12326ad3ddd57bb4bcb30ad066b3ec640",
+      "oof_predictions.csv": "2782e0f3c98a916775ce8af8e33a36fcd2565456fbdfe3436c0f9d54eee25d77",
+      "metrics.json": "4ec84fe54201a69c42b4a66d95ba0bb832ae98aa7f52077f3c5b6ac522a90ede",
+      "fold_metrics.csv": "3e33916ea25b0a31c80bed10aa6e6a74bd81a3a57436b3fd68b7b282e5829819",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_session_mf": {
+      "config.json": "79c5756fa0c197fcdf768ce7650a7c05c5ffb5cd5a12b9311633cc28b22de250",
+      "oof_predictions.csv": "795ecdbea74485b49d3340402e92a6b9da94a4bd001afe101b0f6346c38991c6",
+      "metrics.json": "901877885e6f3d94fd0342cb9019e7ff635c5840ad41c79f5e21b85ef70e073d",
+      "fold_metrics.csv": "73694977ad54d67715ebe69c6a0c1a8595c46344a6f4e0a66f9101ac2e0a6c09",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_attention": {
+      "config.json": "b6105293397a76c1bdb8597505d377a43dd8d6b6e29b5043213b5397693a5b70",
+      "oof_predictions.csv": "48348e5f9469184690c689c63b6c1080dda0f7dd4ed2bc230a0c1812912ec341",
+      "metrics.json": "a027cb14e2c9363080430ee5893c0e4827648402f197f8a824524be1d40237d5",
+      "fold_metrics.csv": "fae4bf8dca7f403515c30c90f2892d2dfc94b9c670e7f8fde95e5a49c1028f81",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_session_kernel_wide": {
+      "config.json": "021975b27aa013713f9bd755d2aa27cbf0b8627166f3a1b63bd210b62e19ca8d",
+      "oof_predictions.csv": "3b9b20a7683e1ecd7855b284d502abdc2750cb0e49c28144be7a009337573a8a",
+      "metrics.json": "eb619b8c7648bb4b1e4807a63f97b04ed53f9bec3f13582a1d2c067d82a4362b",
+      "fold_metrics.csv": "4c75218f949d5c93dc2b432f99cf4a358f98dd9cbe4fee2374635ae6f24f2814",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_proxy_boost": {
+      "config.json": "b69264d92671b2495d135c987bdb2f8137fc76afff3829a93c1f4f76e9b9a53e",
+      "oof_predictions.csv": "b7cf66a870f80abca732f2f23cc945d826809eae25afb4b3dc6457511a18636f",
+      "metrics.json": "40601d7b37ea1e4bf5f5b400c7d6165a1a9f36d32d390216deebe2014c0d4fca",
+      "fold_metrics.csv": "f26a67d56c669d59c9bacf62c5f24078546de007f6d423c696eeb19e93a838e0",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_occasion_kernel": {
+      "config.json": "5ac4b922628bf32e49641203475ce363facb1217775e1d4d93c1bf1a7829fe7c",
+      "oof_predictions.csv": "79d53067b606a9458efcc4161dd786ac5e57fbf6cc22618923b1f7fef7217424",
+      "metrics.json": "184cdf090166ed2cd4df4c2b03dacfd3781298968d03caee4f879205cb4136d7",
+      "fold_metrics.csv": "4cd9222de25ee917bb993e46ab21a327c4ded1863ef717ecc6ee4f63dd1fa161",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    },
+    "cf_fixed_115_boost": {
+      "config.json": "5b44bdd3ae4f412a82e74ee7bfe04b858afbeac9409d20e027db49c648840fc7",
+      "oof_predictions.csv": "b1e9ba4df10295763200c3acb374256d3c4d5a8d82effe37fbca5d9bc7e6ad5b",
+      "fold_metrics.csv": "d71b29ce038ddf34339c411cb300d070f74242e2193e41bfedcc302a82808271",
+      "metrics.json": "7fa7fb2d3995ca56985ac44bdacc2d21a3b3e8d8ff563e675050e794762c3f06",
+      "metadata.json": "1d95e53d08c45c098a7da9dd3ecfb3b4c54d97c5445fe5b74902362b4eb0afb6",
+      "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+    }
+  },
+  "selection_note": "New members were developed using the existing outer folds. Each outer weight vector is estimated using only its inner calibration users. The official test is the independent score.",
+  "reuse_incumbent": {
+    "inner_hashes": {
+      "1": "9d644ec2746d301169ad79811852da787d33f3c9a3d576ac48f31090a20bba69",
+      "2": "823e1b273c1d1cbe7b76acd2b30e85cda1db7ab08f12c02f570c68bc7743e5fc",
+      "3": "f4a7ac04937a7b7eb25892917e78038cbc6cf9c426c1bb7a11231c0a09764f57",
+      "4": "2ac1bed05b7eaf62418bb311c943af52cdda6e61fbd03734a49d15b4d5969132",
+      "5": "c92126c7967843a2586bbff833b0bea27b1bda40a7e8e8438c70fc26b4516f71",
+      "6": "d4e8c7f23b625b02c206cd57a9fd6b96d0d39eb6740199f421508c3a1be5c8c7",
+      "7": "fa520023aa51396611dda20960033de5cb1ef74e38a74586172e8a0da8dc8933",
+      "8": "7fb22c12cac25bae0fbe77ba9880cca50cd9f99f9d5421e430cc212b40742ac6",
+      "9": "e5bf47e58f488fa94ccd221b67d2991e985e2a3473221b2bfe7aa9723565fc7b",
+      "10": "12021e674f4cb433b0c9666ac13dda32c3b8ee50e4129159daed649a55b30bf8"
+    },
+    "submission_manifest_hash": "9df6c89bf35a99c451cd05b5a233c133720f7d699448f85142ffd77ca4282054",
+    "submission_experiment_id": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6"
+  },
+  "round_manifest": "all_weights_learned_round.json"
+}

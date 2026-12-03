@@ -92,6 +92,9 @@ class NeighborhoodBoost(RegressorMixin, BaseEstimator):
         self.iterations = iterations
         self.depth = depth
 
+    def fixed_inputs(self, frame):
+        return fixed_features(frame, self.factors_, self.groups_)
+
     def make_base(self, n_rows):
         return CollaborativeRegressor(
             rank=10, temporal=True, landmarks=384, alpha=0.50 * n_rows, seed=self.seed
@@ -105,7 +108,7 @@ class NeighborhoodBoost(RegressorMixin, BaseEstimator):
             / np.maximum(np.linalg.norm(self.factors_.basis, axis=1)[:, None], 0.01)
         )
         self.groups_ = [np.flatnonzero(labels == i) for i in np.unique(labels)]
-        fixed, neutral = fixed_features(X, self.factors_, self.groups_)
+        fixed, neutral = self.fixed_inputs(X)
         honest_neighbors = np.empty((len(X), 24))
         honest_base = np.zeros(len(X))
         for training, withheld in KFold(4, shuffle=True, random_state=self.seed).split(
@@ -136,7 +139,7 @@ class NeighborhoodBoost(RegressorMixin, BaseEstimator):
         return self
 
     def predict(self, X):
-        fixed, neutral = fixed_features(X, self.factors_, self.groups_)
+        fixed, neutral = self.fixed_inputs(X)
         neighbors = neighbor_features(X, self.neighbors_, neutral)
         base = self.base_.predict(X) if self.residual else np.zeros(len(X))
         return base + self.booster_.predict(np.column_stack([fixed, neighbors, base]))

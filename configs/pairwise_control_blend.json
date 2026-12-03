@@ -1,0 +1,47 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "blend_roles": [
+    "ensemble",
+    "candidate"
+  ],
+  "candidate_weights": [
+    0.2
+  ],
+  "model": {
+    "key": "cf_pairwise_control_blend20",
+    "type": "oof_blend",
+    "name": "Ensemble 2 with 20% pairwise control star forecasts",
+    "features": "saved_parent_oof",
+    "preprocessing": "average_clipped_parent_predictions",
+    "candidate_weight": 0.2
+  },
+  "parents": {
+    "ensemble": {
+      "experiment_id": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+      "artifact_hashes": {
+        "oof_predictions.csv": "6b95a8ab1a701419514c4167e10b0a5a46108e83ac28e809e4e881d3cef4bc0e",
+        "config.json": "65e5e54c0aa2ce9c055b18a03c6f87ab988a338bb5d6bdaea6d51565397aafa3",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "metadata.json": "4cb31009733f4ead9cb20e27611e89fda404704ab30bc1fde6f29763ec6c79c9",
+        "metrics.json": "2325d54c02f512eb362527b664a6e4e82123157a8e24c0a75d7baa2ad208847b"
+      }
+    },
+    "candidate": {
+      "experiment_id": "20261130T165909964918Z_cf_pairwise_control_de0d862c",
+      "artifact_hashes": {
+        "oof_predictions.csv": "f1d040474f5dc7eda154eab9a9ed9984bd291de73e1cefae7c29e4c752d965f4",
+        "config.json": "4b1ee191a5788181a495e20a9a85e672755e947a63016003ca15a4602204eb78",
+        "metrics.json": "48856de1e3585f714b9ab8d32504c4a812e87d55334228ecd467d41627f06103",
+        "metadata.json": "944d78711624a753ce76f5d477b082d808de886b5711bf40572f62385f075c9a",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "fold_metrics.csv": "543dd87f50fb95ae9044cb71e2ee14bca9852db0a2c0bbccb64f1fb94473f9a1"
+      }
+    }
+  },
+  "prediction_policy": "Fixed convex average of bounded parent predictions",
+  "evaluation_scope": "Prespecified 20% weight; paired rows on the stored ten folds."
+}

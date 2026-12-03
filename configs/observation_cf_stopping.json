@@ -1,0 +1,79 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "outer_workers": 1,
+  "round_manifest": "observation_cf_stopping_round.json",
+  "evaluation_plan": {
+    "reference": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "candidate_weight": 0.2,
+    "comparison": "The primary comparison is the joint blend against both Ensemble 2 and the matched control blend. Use all 10,000 rows, fold gains, and the historical follow-up folds 5-10. Plotting or scoring auxiliary presence alone cannot select a model.",
+    "followup_folds": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "coverage_groups": [
+      "up to 60",
+      "61-80",
+      "81-99"
+    ],
+    "promotion": "Require at least 0.0003 pooled gain over Ensemble 2, lower pooled error than the control blend, positive follow-up gain vs both controls, and gains over Ensemble 2 in at least four of the six follow-up folds. This practical research threshold is independent of official scoring.",
+    "followup_reason": "Secondary comparison prompted by the train-validation gap in the fixed-duration study. Select duration by clipped target RMSE strictly inside each outer training set. Keep the original promotion rule and blend shares."
+  },
+  "models": [
+    {
+      "key": "cf_observation_control_stopping",
+      "name": "Rating-only matched observation control with inner epoch selection",
+      "features": "temporal_collaborative_inputs",
+      "type": "observation_cf",
+      "preprocessing": "none",
+      "parameters": {
+        "presence_weight": 0,
+        "epochs": 18,
+        "width": 64,
+        "rank": 16,
+        "batch_size": 192,
+        "queries": 16,
+        "rating_weight": 0.8,
+        "seed": 42
+      }
+    },
+    {
+      "key": "cf_observation_joint_stopping",
+      "name": "Rating and masked observation multitask model with inner epoch selection",
+      "features": "temporal_collaborative_inputs",
+      "type": "observation_cf",
+      "preprocessing": "none",
+      "parameters": {
+        "presence_weight": 1,
+        "epochs": 18,
+        "width": 64,
+        "rank": 16,
+        "batch_size": 192,
+        "queries": 16,
+        "rating_weight": 0.8,
+        "seed": 42
+      }
+    }
+  ],
+  "epoch_grid": [
+    0,
+    1,
+    2,
+    4,
+    8,
+    12,
+    18
+  ],
+  "inner_cv": {
+    "n_splits": 1,
+    "test_size": 0.2,
+    "random_state": 42
+  }
+}

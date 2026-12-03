@@ -1,0 +1,33 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "inner_cv": {
+    "method": "ShuffleSplit",
+    "n_splits": 1,
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "round_manifest": "occasion_kernel_round.json",
+  "models": [
+    {
+      "key": "cf_occasion_kernel",
+      "name": "Within-occasion peer ratings and nearest-session kernel",
+      "type": "occasion_kernel",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "penalties": [
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "seed": 42
+      }
+    }
+  ]
+}

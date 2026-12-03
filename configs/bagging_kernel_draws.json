@@ -1,0 +1,97 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "inner_cv": {
+    "method": "ShuffleSplit",
+    "n_splits": 1,
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "round_manifest": "bagging_kernel_draws_round.json",
+  "models": [
+    {
+      "key": "cf_session_kernel_wide_bag1",
+      "name": "Exact taste and chronology kernel ridge with expanded penalty range on 75% subsample 1",
+      "type": "session_kernel",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "penalties": [
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "seed": 42
+      },
+      "training_subsample": {
+        "fraction": 0.75,
+        "seed": 817
+      }
+    },
+    {
+      "key": "cf_session_kernel_wide_bag2",
+      "name": "Exact taste and chronology kernel ridge with expanded penalty range on 75% subsample 2",
+      "type": "session_kernel",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "penalties": [
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "seed": 42
+      },
+      "training_subsample": {
+        "fraction": 0.75,
+        "seed": 1613
+      }
+    },
+    {
+      "key": "cf_session_kernel_wide_bag3",
+      "name": "Exact taste and chronology kernel ridge with expanded penalty range on 75% subsample 3",
+      "type": "session_kernel",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "penalties": [
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "seed": 42
+      },
+      "training_subsample": {
+        "fraction": 0.75,
+        "seed": 2903
+      }
+    }
+  ],
+  "bagging_plan": {
+    "baseline_id": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "components": [
+      "cf_proxy_boost",
+      "cf_session_kernel_wide"
+    ],
+    "sampling_fraction": 0.75,
+    "sampling_seeds": [
+      817,
+      1613,
+      2903
+    ],
+    "full_fit_share": 0.5,
+    "primary": "Replace both components at their existing fold-specific weights",
+    "ablations": "Replace each component separately at its existing weight",
+    "metric": "Paired clipped RMSE over all 10,000 users, and gain per outer fold",
+    "interpretation": "A small exploratory gain on 6,770 users motivated the experiment. A gain of a few ten-thousandths that repeats across folds supports testing expansion; a gain of only a few millionths does not. No test inputs or new submission."
+  }
+}

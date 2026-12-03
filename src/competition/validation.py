@@ -69,3 +69,14 @@ def load_or_create_folds(root: Path, n_rows: int, cv: dict, data_hashes: dict):
         with metadata_path.open("x") as handle:
             json.dump(identity, handle, indent=2)
     return expected, cv_id
+
+
+def subsample_rows(outer_training, fold, fraction, seed):
+    """Draw distinct users exclusively from the outer training set, in source order."""
+    if not 0 < fraction < 1:
+        raise ValueError("Subsampling requires a fraction strictly between zero and one")
+    size = int(np.floor(len(outer_training) * fraction))
+    if size == 0:
+        raise ValueError("Empty training subsample")
+    rng = np.random.default_rng(np.random.SeedSequence([seed, int(fold)]))
+    return np.sort(rng.choice(outer_training, size=size, replace=False))

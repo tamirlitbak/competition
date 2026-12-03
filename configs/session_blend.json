@@ -1,0 +1,47 @@
+{
+  "mode": "session_blend",
+  "model": {
+    "key": "cf_session_blend",
+    "type": "session_blend",
+    "name": "Partially pooled same-day ensemble weights",
+    "features": "Same-day count and saved ensemble members",
+    "preprocessing": "Three fixed groups of same-day auxiliary rating counts"
+  },
+  "comparison_experiments": {
+    "ensemble": "20261118T181827393430Z_cf_nested_portfolio_77ba63a4",
+    "cf_cat_direct": "20261118T180132027579Z_cf_cat_direct_ac3ccb65",
+    "cf_cat_resid": "20261118T180329382438Z_cf_cat_resid_d0343f1a",
+    "cf_covariance": "20261118T175903088707Z_cf_covariance_cc3964b0",
+    "cf_multiview": "20261118T180916986357Z_cf_multiview_526836ef",
+    "cf_session_mf": "20261118T181301200811Z_cf_session_mf_0232f1c5"
+  },
+  "cv": {
+    "n_splits": 10,
+    "random_state": 42,
+    "shuffle": true
+  },
+  "parameters": {
+    "upper_bounds": [
+      5,
+      20
+    ],
+    "pooling_users": 500
+  },
+  "parent_hashes": {
+    "config.json": "eea94a4fc07bd322966681aa45ad3810af77763315ae2128b26d0020398e3e3b",
+    "oof_predictions.csv": "979cc929f9c65ce073cd2b48791c5eb5d4157a19ba218712b8fdbddf661bce56",
+    "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+  },
+  "inner_prediction_hashes": {
+    "1": "ad034c7bcbf3defb7bc2afac0113190aace25805a07d9b6f53ea981720a210c0",
+    "2": "d32701d63dddf14366aad0c15b8358857666ae26a839ffe860404b720d82241d",
+    "3": "a2d2c94e2333127d0c96b8229647a25120bc3da78f2419d5ab0d91c059d0e2aa",
+    "4": "3a178419cd58f54ba30d2fdc1e6b30146be7405d2a9ca99f8229a18874001c53",
+    "5": "00b6ce69223e9e39c34d162340281eeb1b99cb32b3594f2da81f2a67fcfe77b1",
+    "6": "47088621fd9dca54a5aa9b75fd863f6c44af9484c419e3f204dcb5057c3cd1fe",
+    "7": "5bf3fc7b395042f6f99f82dd03706f6e0d854c09a06e449d52b2b2ff487951d5",
+    "8": "e06d832bd04da14bf70b3139345bf2d590a835c838fd928c433f833d7ccb77c1",
+    "9": "f918605e621aabeda3c4cfdea102b5f464dbf4973257f795a2e0e6e16b06600e",
+    "10": "3b33b68587f36eca1c2885b069725350d6c9a1ddd5dece0e1ca80928119dc2d7"
+  }
+}

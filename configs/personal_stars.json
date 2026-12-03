@@ -1,0 +1,42 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "round_manifest": "personal_stars_round.json",
+  "evaluation_plan": {
+    "reference": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "candidate_weight": 0.2,
+    "exploratory_folds": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "followup_folds": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "promotion_rule": "Require lower pooled and follow-up RMSE and wins in at least four of the six follow-up folds. Compare the fixed 20% blend, the standalone model and the prespecified calendar adjustment to the same incumbent."
+  },
+  "models": [
+    {
+      "key": "cf_personal_stars",
+      "type": "personal_stars",
+      "name": "Personal star-frequency model with a learned exponential tilt",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "penalty": 0.13,
+        "landmarks": 384,
+        "rank": 10,
+        "seed": 42
+      }
+    }
+  ]
+}

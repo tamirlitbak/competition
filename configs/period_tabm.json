@@ -1,0 +1,133 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "random_state": 42,
+    "shuffle": true
+  },
+  "outer_workers": 1,
+  "inner_cv": {
+    "n_splits": 1,
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "temporal_features": {
+    "date_origin": "1997-01-01",
+    "existing_cv_id": "kfold_10_seed42_03f0072790fe1397",
+    "future_cv": {
+      "n_splits": 10,
+      "random_state": 42,
+      "shuffle": true
+    },
+    "groups": [
+      "calendar",
+      "activity",
+      "local_ratings"
+    ],
+    "lag_convention": "predictor rating day minus supplied target rating day; positive means after",
+    "minimum_side_count": 3,
+    "near_window_days": 30,
+    "schema_version": 1,
+    "selection_policy": "Definitions and constants fixed before target-free inspection; no RMSE or target-rating analysis",
+    "stage": "Step 2: temporal feature design and integrity only",
+    "training_budget_minutes": 0,
+    "validate_test_schema_only": true,
+    "weight_half_life_days": 90
+  },
+  "round_manifest": "period_tabm_fit_round.json",
+  "evaluation_plan": {
+    "references": {
+      "ensemble_1": "20261118T181827393430Z_cf_nested_portfolio_77ba63a4",
+      "ensemble_2": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6"
+    },
+    "weight": 0.2,
+    "primary": "Change in Ensemble 1 clipped pooled OOF RMSE. Compare period vs base within each learner, and TabM vs Ridge at matched inputs. Ensemble 2 is the secondary reference.",
+    "diagnostic": "Mean movie-quarter expected rating minus movie-wide expected rating across rated films. Describe signed Ensemble 1 OOF residual by drift quintiles defined on folds 1-4 and carried to folds 5-10. No fitting choices depend on these results.",
+    "period": "Calendar quarter of each auxiliary rating. Shrink cell means toward the movie mean by 40 pseudo-ratings; leave the fitting user's own rating out of both means. Unseen quarters fall back to the movie mean.",
+    "promotion": "Consider the candidate for further validation if the fixed Ensemble 1 blend gains at least 0.0003 pooled, wins at least 6/10 folds, and improves on folds 5-10 pooled. The threshold is a practical development decision, not a significance test.",
+    "coverage": "Up to 60, 61-80 and 81-99 observed predictor ratings."
+  },
+  "epoch_grid": [
+    2,
+    4,
+    6,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "penalty_per_user": [
+    0.002,
+    0.006,
+    0.02,
+    0.06,
+    0.2,
+    0.6,
+    2,
+    6
+  ],
+  "models": [
+    {
+      "key": "period_ridge_base115",
+      "name": "Ridge on the existing 115 features",
+      "type": "period_ridge",
+      "features": "temporal_local_ratings_user_a",
+      "preprocessing": "none",
+      "parameters": {
+        "use_period": false,
+        "prior": 40
+      }
+    },
+    {
+      "key": "period_ridge_quarter",
+      "name": "Ridge on 115 features and movie-quarter deviations",
+      "type": "period_ridge",
+      "features": "temporal_local_ratings_user_a_period",
+      "preprocessing": "none",
+      "parameters": {
+        "use_period": true,
+        "prior": 40
+      }
+    },
+    {
+      "key": "tabm_base115",
+      "name": "TabM on the existing 115 features",
+      "type": "tabm",
+      "features": "temporal_local_ratings_user_a",
+      "preprocessing": "none",
+      "parameters": {
+        "use_period": false,
+        "prior": 40,
+        "epochs": 32,
+        "members": 8,
+        "width": 96,
+        "blocks": 2,
+        "dropout": 0.15,
+        "learning_rate": 0.001,
+        "batch_size": 256,
+        "weight_decay": 0.015,
+        "seed": 42
+      }
+    },
+    {
+      "key": "tabm_quarter",
+      "name": "TabM on 115 features and movie-quarter deviations",
+      "type": "tabm",
+      "features": "temporal_local_ratings_user_a_period",
+      "preprocessing": "none",
+      "parameters": {
+        "use_period": true,
+        "prior": 40,
+        "epochs": 32,
+        "members": 8,
+        "width": 96,
+        "blocks": 2,
+        "dropout": 0.15,
+        "learning_rate": 0.001,
+        "batch_size": 256,
+        "weight_decay": 0.015,
+        "seed": 42
+      }
+    }
+  ]
+}

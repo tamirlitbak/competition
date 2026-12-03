@@ -30,7 +30,7 @@ from competition.features import MOVIE_COLUMNS, select_features
 from competition.recommenders import ESTIMATORS, SEARCH_FILES, fit_recommender, make_recommender
 from competition.tracking import (append_experiment, environment_info, file_hash,
                                   start_experiment, write_json)
-from competition.validation import clip_predictions, clipped_rmse, load_or_create_folds, rmse
+from competition.validation import clip_predictions, clipped_rmse, load_or_create_folds, rmse, subsample_rows
 
 
 def load_training_data(root: Path):
@@ -67,7 +67,17 @@ def load_training_features(root, config, ratings):
     pd.testing.assert_frame_equal(temporal_ratings, ratings)
     if feature_set == "temporal_collaborative_inputs":
         from competition.collaborative import pack_inputs
+        if config["model"]["type"] == "genre_preference":
+            from competition.genre_preference import verify_titles
+            title_file = root / "data/raw/movie_titles.txt"
+            verify_titles(title_file, config["model"]["parameters"]["genre_anchors"])
+            feature_hashes[title_file.name] = file_hash(title_file)
         return pack_inputs(ratings, dates, target_days), feature_hashes
+    if feature_set == "temporal_local_ratings_user_a_period":
+        from competition.period_features import movie_quarters
+        base = select_features(ratings, "temporal_local_ratings_user_a", dates=dates, target_days=target_days,
+                               temporal_settings=config["temporal_features"])
+        return pd.concat([base, movie_quarters(dates)], axis=1), feature_hashes
     selected = select_features(ratings, feature_set, dates=dates, target_days=target_days,
                                temporal_settings=config["temporal_features"])
     return selected, feature_hashes
@@ -90,6 +100,9 @@ def build_pipeline(model: dict) -> Pipeline:
         estimator = LinearRegression(fit_intercept=True)
     elif model["type"] == "ridge":
         estimator = Ridge(fit_intercept=True, solver="cholesky")
+    elif model["type"] == "tabpfn":
+        from competition.tabpfn_local import build_regressor
+        estimator = build_regressor(model)
     elif model["type"] in ESTIMATORS:
         estimator = make_recommender(model)
     elif model["type"] == "xgboost":
@@ -158,7 +171,7 @@ def tune_ridge(pipeline: Pipeline, features, target, inner_cv: dict, settings: d
     return fitted, alpha, history, inner_splits
 
 
-def evaluate_model(features, target, missing_counts, assignments, config: dict, checkpoint_dir=None):
+def evaluate_model(features, target, missing_counts, assignments, config: dict, checkpoint_dir=None, pilot_only=False):
     """Evaluate shared outer folds, optionally reusing completed, hashed checkpoints.
 
     Independent outer folds may run in separate processes. Each inner Optuna study
@@ -191,15 +204,29 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict, 
             gain = pd.read_csv(checkpoint / "gain.csv") if (checkpoint / "gain.csv").exists() else None
             print(f"Reuse completed fold {fold}", flush=True)
             return valid, saved.prediction_raw.to_numpy(), record, search, inner, gain
+        subsample = config["model"].get("training_subsample")
+        if subsample:
+            training = subsample_rows(training, fold, **subsample)
         x_train, x_valid = features.iloc[training], features.iloc[valid]
         y_train, y_valid = target[training], target[valid]
         alpha, params, search, inner, gain = None, None, None, None, None
         with threadpool_limits(limits=1):
             template = build_pipeline(config["model"])
-            if config["model"]["type"] in ESTIMATORS:
+            diagnostics = {}
+            if config["model"]["type"] == "tabpfn":
+                from competition.tabpfn_local import predict_fold
+                raw_valid, diagnostics = predict_fold(
+                    template.named_steps["model"], x_train, y_train, x_valid,
+                    config["model"]["checkpoint_version"], **config["model"].get("inference_chunks", {}))
+                raw_train = None
+            elif config["model"]["type"] in ESTIMATORS:
                 fitted, chosen, search, splits = fit_recommender(
                     template.named_steps["model"], x_train, y_train, config)
                 params, alpha = chosen or None, chosen.get("alpha")
+                if config["model"]["type"] == "pairwise_cf":
+                    diagnostics.update(fitted.pair_diagnostics(x_valid, fold))
+                if config["model"]["type"] == "observation_cf":
+                    diagnostics.update(fitted.presence_diagnostics(x_valid, fold))
                 if splits:
                     inner = pd.concat([pd.DataFrame({"inner_fold": i, "row_id": training[v]})
                                        for i, (_, v) in enumerate(splits, 1)], ignore_index=True)
@@ -229,12 +256,14 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict, 
                                      "outer_fold": int(fold)})
             else:
                 fitted = clone(template).fit(x_train, y_train)
-            raw_valid, raw_train = fitted.predict(x_valid), fitted.predict(x_train)
+            if config["model"]["type"] != "tabpfn":
+                raw_valid, raw_train = fitted.predict(x_valid), fitted.predict(x_train)
         record = {"fold": int(fold), "n_train": len(training), "n_valid": len(valid),
                   "rmse": clipped_rmse(y_valid, raw_valid), "raw_rmse": rmse(y_valid, raw_valid),
-                  "training_rmse": clipped_rmse(y_train, raw_train),
-                  "raw_training_rmse": rmse(y_train, raw_train), "alpha": alpha,
+                  "training_rmse": clipped_rmse(y_train, raw_train) if raw_train is not None else None,
+                  "raw_training_rmse": rmse(y_train, raw_train) if raw_train is not None else None, "alpha": alpha,
                   "n_clipped": int(np.count_nonzero(raw_valid != clip_predictions(raw_valid)))}
+        record.update(diagnostics)
         if params is not None:
             record["hyperparameters_json"] = json.dumps(params, sort_keys=True)
         if search is not None:
@@ -245,6 +274,9 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict, 
             checkpoint.mkdir(parents=True, exist_ok=True)
             pd.DataFrame({"row_id": valid, "prediction_raw": raw_valid}).to_csv(
                 checkpoint / "predictions.csv", index=False, float_format="%.17g")
+            if subsample:
+                pd.DataFrame({"row_id": training, "source_row": training + 1}).to_csv(
+                    checkpoint / "training_rows.csv", index=False)
             write_json(checkpoint / "metrics.json", record)
             if search is not None:
                 search.to_csv(checkpoint / "search.csv", index=False)
@@ -257,6 +289,12 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict, 
                 if path.is_file() and path != checkpoint / "complete.json"})
         print(f"{config['model']['key']}: completed fold {fold}, RMSE={record['rmse']:.6f}", flush=True)
         return valid, raw_valid, record, search, inner, gain
+
+    if pilot_only:
+        if checkpoint_dir is None:
+            raise ValueError("The pilot requires persistent fold checkpoints")
+        run_fold(1)
+        return None
 
     outcomes = Parallel(n_jobs=config.get("outer_workers", 1), backend="loky")(
         delayed(run_fold)(fold) for fold in range(1, n_folds+1))
@@ -280,14 +318,18 @@ def evaluate_model(features, target, missing_counts, assignments, config: dict, 
     oof["target"], oof["prediction_raw"], oof["prediction"] = target, predictions, bounded
     oof["n_missing"] = np.asarray(missing_counts)
     folds = pd.DataFrame(records)
+    mean_training_rmse = (float(folds.training_rmse.mean())
+                          if folds.training_rmse.notna().any() else None)
+    if "checkpoint_sha256" in folds and folds.checkpoint_sha256.nunique() != 1:
+        raise ValueError("All folds must use identical pretrained weights")
     metrics = {"mean_cv_rmse": float(folds.rmse.mean()), "std_cv_rmse": float(folds.rmse.std(ddof=1)),
-               "overall_oof_rmse": rmse(target, bounded), "training_rmse": float(folds.training_rmse.mean()),
+               "overall_oof_rmse": rmse(target, bounded), "training_rmse": mean_training_rmse,
                "raw_oof_rmse": rmse(target, predictions),
                "n_clipped": int(np.count_nonzero(predictions != bounded)), "n_rows": len(target), "std_ddof": 1}
     return oof, folds, metrics, searches, inners
 
 
-def run_experiment(root: Path, config: dict, reproduction_of=None, resume_id=None) -> str:
+def run_experiment(root: Path, config: dict, reproduction_of=None, resume_id=None, pilot_only=False) -> str:
     """Run one model and register it only after its artifacts are safely saved."""
     ratings, target, hashes = load_training_data(root)
     if (config["cv"].get("n_splits") not in (5, 10)
@@ -317,8 +359,17 @@ def run_experiment(root: Path, config: dict, reproduction_of=None, resume_id=Non
             folder, metadata = start_experiment(root, config, cv_id, hashes, reproduction_of)
         write_json(folder / "feature_columns.json", list(selected.columns))
         try:
-            oof, folds, metrics, searches, inner = evaluate_model(
-                selected, target, ratings.isna().sum(axis=1), assignments, config, folder / "folds")
+            result = evaluate_model(
+                selected, target, ratings.isna().sum(axis=1), assignments, config,
+                folder / "folds", pilot_only=pilot_only)
+            if pilot_only:
+                from competition.tabpfn_local import compare_pilot
+                compare_pilot(root, folder, config["pilot"], assignments, target)
+                metadata.update(status="pilot_complete", completed_fold=1,
+                                elapsed_seconds=time.perf_counter() - start)
+                write_json(folder / "metadata.json", metadata)
+                return metadata["experiment_id"]
+            oof, folds, metrics, searches, inner = result
             oof.to_csv(folder / "oof_predictions.csv", index=False, float_format="%.17g")
             folds.to_csv(folder / "fold_metrics.csv", index=False, float_format="%.17g")
             assignments.to_csv(folder / "outer_folds.csv", index=False)
@@ -328,6 +379,11 @@ def run_experiment(root: Path, config: dict, reproduction_of=None, resume_id=Non
                 pd.concat(searches, ignore_index=True).to_csv(folder / search_name, index=False)
                 pd.concat(inner, ignore_index=True).to_csv(folder / "inner_folds.csv", index=False)
             hyperparameters = {"fit_intercept": True} if config["model"]["type"] != "dummy" else {"strategy": "mean"}
+            if config["model"]["type"] == "tabpfn":
+                hyperparameters = {**config["model"]["parameters"],
+                                   "checkpoint_version": config["model"]["checkpoint_version"],
+                                   "checkpoint_sha256": folds.checkpoint_sha256.iloc[0],
+                                   **config["model"].get("inference_chunks", {})}
             if searches and config["model"]["type"] == "ridge":
                 hyperparameters.update({"solver": "cholesky", "alpha_by_outer_fold": folds["alpha"].tolist(),
                                        "search": config["ridge_search"]})
@@ -336,6 +392,8 @@ def run_experiment(root: Path, config: dict, reproduction_of=None, resume_id=Non
                                    "search": config["xgboost_search"]}
             if config["model"]["type"] in ESTIMATORS:
                 hyperparameters = dict(config["model"]["parameters"])
+                if "training_subsample" in config["model"]:
+                    hyperparameters["training_subsample"] = config["model"]["training_subsample"]
                 if searches:
                     hyperparameters["params_by_outer_fold"] = [
                         json.loads(v) for v in folds.hyperparameters_json]
@@ -482,6 +540,7 @@ def main():
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--config", type=Path, default=Path("configs/xgboost_baseline.json"))
     parser.add_argument("--model", help="Run one configured model key")
+    parser.add_argument("--pilot-only", action="store_true", help="Save fold 1 of a TabPFN run, then pause for a resource review")
     parser.add_argument("--resume", help="Resume incomplete outer folds using archived source")
     parser.add_argument("--resume-local", help=argparse.SUPPRESS)
     parser.add_argument("--reproduce", help="Replay an experiment using its archived code and settings")
@@ -508,6 +567,12 @@ def main():
         return
     config_path = args.config if args.config.is_absolute() else root / args.config
     config = json.loads(config_path.read_text())
+    if args.pilot_only and config.get("model", {}).get("type") != "tabpfn":
+        parser.error("--pilot-only expects a single TabPFN model configuration")
+    if config.get("mode") in {"neighbor_residual", "session_blend", "proxy_errors"}:
+        from competition.ensemble_followup import run_round
+        print("Saved experiment:", run_round(root, config, args.reproduction_of))
+        return
     if config.get("mode") == "nested_cf_ensemble":
         from competition.research_ensemble import ensemble_round
         print("Saved experiment:", ensemble_round(root, config, reproduction_of=args.reproduction_of))
@@ -530,7 +595,7 @@ def main():
         single_config = deepcopy(config)
         single_config.pop("models", None)
         single_config["model"] = model
-        experiment_ids.append(run_experiment(root, single_config, args.reproduction_of))
+        experiment_ids.append(run_experiment(root, single_config, args.reproduction_of, pilot_only=args.pilot_only))
     # Keep an immutable round manifest plus a convenience pointer for the reporting notebook.
     if "models" in config and not args.model and not args.reproduction_of:
         manifest = {"experiment_ids": experiment_ids}

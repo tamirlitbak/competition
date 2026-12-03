@@ -118,3 +118,23 @@ Each config uses the same persisted 10-fold split. Run one with `PYTHONPATH=src 
 | `research_ensemble.json` | Frozen parents, internal weight calibration, fixed anchors and deployment |
 
 The ensemble's `comparison_experiments` and `parent_hashes` pin the exact parents. Running an individual config creates new IDs without redirecting a historical ensemble.
+
+## TabPFN-3.5-Fast on Apple Silicon
+
+`tabpfn_35_fast.json` uses the same 115 predictors and saved ten folds as the full XGBoost 115 study. The local regressor averages four estimators, predicts the conditional mean and uses the competition's [1, 5] clipping rule. Install the optional `tabpfn` dependency in the project environment. The first download requires personal acceptance of the Prior Labs model license.
+
+For the 16 GB M2 Air, use `tabpfn_35_fast_low_memory.json`. It uses all 9,000 training users, processes the network's temporary feature representations in blocks of up to 65,536 cells and one output group at a time, and keeps the standard MPS limit. The original configuration above is preserved for comparison. The block settings apply to the installed TabPFN 10.3.0 implementation.
+
+Run the first saved outer fold (9,000 context users and 1,000 held-out users).
+
+```sh
+PYTHONPATH=src .venv/bin/python -m competition.train --config configs/tabpfn_35_fast_low_memory.json --pilot-only
+```
+
+In the printed experiment directory, `folds/fold_1/metrics.json` records fit time, prediction time, peak process RSS and sampled Metal allocations. Timings exclude the model download. The two memory measures can overlap. `pilot_comparison.csv` compares the same users with each submitted ensemble, both alone and with a prespecified 25% TabPFN blend. A single fold is a feasibility measurement. The historical ensemble predictions are reused exactly as saved.
+
+To finish the other nine folds after reviewing resources, pass the pilot's experiment ID to `--resume`. The runner reuses the completed checkpoint and appends the result to the main ledger after all ten folds complete.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m competition.train --resume EXPERIMENT_ID
+```

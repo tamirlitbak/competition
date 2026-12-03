@@ -1,0 +1,155 @@
+{
+  "mode": "component_bagging",
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "bagging_plan": {
+    "baseline_id": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "components": [
+      "cf_proxy_boost",
+      "cf_session_kernel_wide"
+    ],
+    "sampling_fraction": 0.75,
+    "sampling_seeds": [
+      817,
+      1613,
+      2903
+    ],
+    "full_fit_share": 0.5,
+    "primary": "Replace both components at their existing fold-specific weights",
+    "ablations": "Replace each component separately at its existing weight",
+    "metric": "Paired clipped RMSE over all 10,000 users, and gain per outer fold",
+    "interpretation": "A small exploratory gain on 6,770 users motivated the experiment. A gain of a few ten-thousandths that repeats across folds supports testing expansion; a gain of only a few millionths does not. No test inputs or new submission."
+  },
+  "parents": {
+    "ensemble": {
+      "experiment_id": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+      "artifact_hashes": {
+        "config.json": "65e5e54c0aa2ce9c055b18a03c6f87ab988a338bb5d6bdaea6d51565397aafa3",
+        "metadata.json": "4cb31009733f4ead9cb20e27611e89fda404704ab30bc1fde6f29763ec6c79c9",
+        "oof_predictions.csv": "6b95a8ab1a701419514c4167e10b0a5a46108e83ac28e809e4e881d3cef4bc0e",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "fold_metrics.csv": "693a67f94d95f2d68229fc33efef2aeb212e3e9a8c205ebb3905e844da6525bc",
+        "metrics.json": "2325d54c02f512eb362527b664a6e4e82123157a8e24c0a75d7baa2ad208847b",
+        "weights.csv": "d65954d40e96c84b2fc93f0a9501a860bf40a3611a9fdb98deed6eb383ff99dc"
+      }
+    },
+    "cf_proxy_boost": {
+      "experiment_id": "20261120T142230614031Z_cf_proxy_boost_1a2f6217",
+      "artifact_hashes": {
+        "config.json": "b69264d92671b2495d135c987bdb2f8137fc76afff3829a93c1f4f76e9b9a53e",
+        "metadata.json": "6f43330855ec6e296d4829fcfc4b1aa03bb8cc4846974eee329762b511bf36e5",
+        "oof_predictions.csv": "b7cf66a870f80abca732f2f23cc945d826809eae25afb4b3dc6457511a18636f",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "fold_metrics.csv": "f26a67d56c669d59c9bacf62c5f24078546de007f6d423c696eeb19e93a838e0",
+        "metrics.json": "40601d7b37ea1e4bf5f5b400c7d6165a1a9f36d32d390216deebe2014c0d4fca"
+      }
+    },
+    "cf_proxy_boost_bag1": {
+      "experiment_id": "20261130T171704747962Z_cf_proxy_boost_bag1_0759063e",
+      "artifact_hashes": {
+        "config.json": "6385225ead989f15602d9558e55d82ec004e85e6f6bd0c8927ca2b66e06e39e0",
+        "metadata.json": "60cca9de95d7d5dd955048c90adeb654c7967e91979d6eba2f94f6b50e051d12",
+        "oof_predictions.csv": "e79a32bf022ab997a2d081ad3791226e1c94c890368f12b7123d812bf891ec8f",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "fold_metrics.csv": "5831c5484d049009c2fc7f5eb14152f2184b4fa268e99442ca7f78cbbf5adcb1",
+        "metrics.json": "8c9f2efce5e2dfbb0941fc0b22d7502e4819e831a3bfda3d69996a01968d5be3"
+      }
+    },
+    "cf_proxy_boost_bag2": {
+      "experiment_id": "20261130T171842003937Z_cf_proxy_boost_bag2_7993b131",
+      "artifact_hashes": {
+        "config.json": "5f3b74c49f16d0a42958f88b55c2c8edeeac346abd3948d6e14f90271de9f3af",
+        "metadata.json": "3d2e6b551aa86e5113fe3a7146fc12ae90225d25bf1697d1699acd9ffc5d7aa1",
+        "oof_predictions.csv": "3f40deb02e79568b41158c48529339569cebba4526acae1851e42ccf2cda2dd7",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "fold_metrics.csv": "0385c49643623e0b6787becaecfe6e19fd9189ba09ab9b763e18c10e3c2e7684",
+        "metrics.json": "85cfa90947cf11df999989214d6dc20a8fbe11881b372c0de82a717c6f3821fa"
+      }
+    },
+    "cf_proxy_boost_bag3": {
+      "experiment_id": "20261130T172036889861Z_cf_proxy_boost_bag3_bfe47cba",
+      "artifact_hashes": {
+        "config.json": "0484bf5353fb67bf89d57006d6a415755d028f36a2eb8f51a59a94d812d71c32",
+        "metadata.json": "18d282711ee4e7ca95b54cce75ad1e882cd59d88a42824c7f381f355ccb7b32a",
+        "oof_predictions.csv": "43f58c55578ea7dbce6800a4c732a5cb2e71bedd0478ad28fca89bb2bf2489d6",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "fold_metrics.csv": "8a7c73e5c2925a046fdb7179f77302abf3ea767545b8d0b4e16b4be666fde85c",
+        "metrics.json": "f1a49952f37c48cc293ee0f14315bf82514b29abb734348a83369e3dc4c48f1a"
+      }
+    },
+    "cf_session_kernel_wide": {
+      "experiment_id": "20261120T142517939858Z_cf_session_kernel_wide_9541dd98",
+      "artifact_hashes": {
+        "config.json": "021975b27aa013713f9bd755d2aa27cbf0b8627166f3a1b63bd210b62e19ca8d",
+        "metadata.json": "abd1e2ab089f6ba5761eb03146e10eaf43a70fd4e08544bb185423b350422412",
+        "oof_predictions.csv": "3b9b20a7683e1ecd7855b284d502abdc2750cb0e49c28144be7a009337573a8a",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "fold_metrics.csv": "4c75218f949d5c93dc2b432f99cf4a358f98dd9cbe4fee2374635ae6f24f2814",
+        "metrics.json": "eb619b8c7648bb4b1e4807a63f97b04ed53f9bec3f13582a1d2c067d82a4362b"
+      }
+    },
+    "cf_session_kernel_wide_bag1": {
+      "experiment_id": "20261130T171714163994Z_cf_session_kernel_wide_bag1_a01df5b8",
+      "artifact_hashes": {
+        "config.json": "e095a52b6cafaaf26a3d6d02fca6e18a0b4a0a770a1f6629f74097da3c331afc",
+        "metadata.json": "7c01cb5bd55b657548a04b4edfde45e714e60688d318189896dc12aee3a672c6",
+        "oof_predictions.csv": "8aedf3ef8a934e6aaadfb7ceef2eedda2352fa43eede2a886ab4f1ae809a89dd",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "fold_metrics.csv": "2b0554b690b73862c5537c21a75b1eefe35d4c0f0e7229f620382939f3dd2e5b",
+        "metrics.json": "43815ca53ce467f5f1edd56273b1eb993dd319bb68e04375bd63620686e9fcee"
+      }
+    },
+    "cf_session_kernel_wide_bag2": {
+      "experiment_id": "20261130T171803393811Z_cf_session_kernel_wide_bag2_3e810dcc",
+      "artifact_hashes": {
+        "config.json": "60210af023bbb90097d42794e52659d27ac4c699c36c6bb1954ad78c76ed446e",
+        "metadata.json": "5ec866bf53856ea4ad9f10746617193828114f535cd3e74042e22a8fa4f275b9",
+        "oof_predictions.csv": "0ac4ed1694d2222a175b05ccb184ae7d6e6751da068ecb5ca62fd5155136ba82",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "fold_metrics.csv": "89b3b3daf30385ee8e19361a089b982defee8c509f33562dbd33589f3093b0ba",
+        "metrics.json": "fb6f0b7a27e4d2eb10ba27d1640f1934f79e8aeeb6c201c35d20bb56b743507c"
+      }
+    },
+    "cf_session_kernel_wide_bag3": {
+      "experiment_id": "20261130T171853897438Z_cf_session_kernel_wide_bag3_3fa9d8e6",
+      "artifact_hashes": {
+        "config.json": "c9d32a982e9944598da2478089d7f4cb87faa728d9ede8c7ad4750a68729feb4",
+        "metadata.json": "7675aeb12d178472ec5417435ac9e71905428669882c0b8595d4b25b486ede5c",
+        "oof_predictions.csv": "1c8643debcd3acc4c152163953e9719909a0057c9a23ef4bd84065f42a979696",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "fold_metrics.csv": "b0d69e97cc8268a824db80b78b733ed4e421e7e3c743fdb08a3fc372bb799da3",
+        "metrics.json": "adaa22dcee6f26448d50d8e2ea7bf0ebfc23a5219574322bf0761cc1c533de3f"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "key": "bagged_proxy_in_e2",
+      "name": "Ensemble 2 with subsample-averaged proxy-film predictions",
+      "replace": [
+        "cf_proxy_boost"
+      ]
+    },
+    {
+      "key": "bagged_kernel_in_e2",
+      "name": "Ensemble 2 with subsample-averaged session kernel",
+      "replace": [
+        "cf_session_kernel_wide"
+      ]
+    },
+    {
+      "key": "bagged_both_in_e2",
+      "name": "Ensemble 2 with both targeted subsample averages",
+      "replace": [
+        "cf_proxy_boost",
+        "cf_session_kernel_wide"
+      ]
+    }
+  ],
+  "round_manifest": "focused_component_bagging_round.json",
+  "prediction_policy": "Average the clipped 9,000-user fit and the three-draw mean with equal shares. Apply the original fold-specific ensemble weights.",
+  "evaluation_scope": "Prespecified joint comparison and two component ablations on all 10,000 held-out users."
+}

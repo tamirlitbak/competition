@@ -1,0 +1,67 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "round_manifest": "fixed_115_boost_round.json",
+  "evaluation_plan": {
+    "reference": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "followup_folds": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "use": "One fixed-recipe booster to allow joint weight calibration on honest inner predictions for all ten members. All-eight and attention ancestors are kept. Assess the full ten-member portfolio with the existing promotion rule."
+  },
+  "models": [
+    {
+      "key": "cf_fixed_115_boost",
+      "name": "Fixed shallow XGBoost on the established 115 predictors",
+      "features": "temporal_collaborative_inputs",
+      "type": "fixed_115_boost",
+      "preprocessing": "native_missing",
+      "parameters": {
+        "temporal_settings": {
+          "date_origin": "1997-01-01",
+          "existing_cv_id": "kfold_10_seed42_03f0072790fe1397",
+          "future_cv": {
+            "n_splits": 10,
+            "random_state": 42,
+            "shuffle": true
+          },
+          "groups": [
+            "calendar",
+            "activity",
+            "local_ratings"
+          ],
+          "lag_convention": "predictor rating day minus supplied target rating day; positive means after",
+          "minimum_side_count": 3,
+          "near_window_days": 30,
+          "schema_version": 1,
+          "selection_policy": "Definitions and constants fixed before target-free inspection; no RMSE or target-rating analysis",
+          "stage": "Step 2: temporal feature design and integrity only",
+          "training_budget_minutes": 0,
+          "validate_test_schema_only": true,
+          "weight_half_life_days": 90
+        },
+        "tree_parameters": {
+          "n_estimators": 800,
+          "max_depth": 2,
+          "learning_rate": 0.04,
+          "subsample": 0.85,
+          "colsample_bytree": 0.85,
+          "min_child_weight": 10,
+          "reg_lambda": 5,
+          "tree_method": "hist",
+          "objective": "reg:squarederror",
+          "random_state": 42,
+          "n_jobs": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "round_manifest": "conditional_energy_round.json",
+  "models": [
+    {
+      "key": "cf_conditional_energy",
+      "name": "Date-aware conditional categorical energy model",
+      "type": "conditional_energy",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "epochs": 36,
+        "width": 32,
+        "auxiliary": 8,
+        "seed": 42
+      }
+    }
+  ]
+}

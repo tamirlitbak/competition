@@ -107,6 +107,59 @@ def calibrated_mix(matrix, weights, cfg):
     return clip_predictions(mixed)
 
 
+def reuse_calibration(out, cfg, fold, calibration):
+    """Load the incumbent's matching predictions from the same inner holdout."""
+    cached = cfg.get("reuse_incumbent")
+    if not cached:
+        return {}
+    parent = out / cfg["comparison_experiments"]["incumbent"]
+    original = read_json(parent / "config.json")
+    if original["cv"] != cfg["cv"] or original["calibration_split"] != cfg["calibration_split"]:
+        raise ValueError("Incumbent calibration split differs")
+    file = parent / "folds" / f"fold_{fold}" / "inner_predictions.csv"
+    if file_hash(file) != cached["inner_hashes"][str(fold)]:
+        raise ValueError("Changed incumbent calibration predictions")
+    saved = pd.read_csv(file, float_precision="round_trip")
+    np.testing.assert_array_equal(saved.row_id, calibration)
+    np.testing.assert_array_equal(saved.source_row, calibration + 1)
+    result = {}
+    for key in original["members"]:
+        if cfg["comparison_experiments"].get(key) == original["comparison_experiments"][key]:
+            values = saved[key].to_numpy()
+            if not np.all((values >= 1) & (values <= 5)):
+                raise ValueError("Invalid incumbent predictions")
+            result[key] = values
+    return result
+
+
+def reuse_test_components(root, cfg, test_hashes, train_hashes):
+    """Reuse the verified full-data fits that produced the official submission."""
+    if "reuse_incumbent" not in cfg:
+        return {}, {}
+    eid = cfg["reuse_incumbent"].get("submission_experiment_id", cfg["comparison_experiments"]["incumbent"])
+    directory = root / "outputs/submissions" / eid
+    if file_hash(directory / "manifest.json") != cfg["reuse_incumbent"]["submission_manifest_hash"]:
+        raise ValueError("Incumbent submission manifest changed")
+    manifest = read_json(directory / "manifest.json")
+    if (manifest["test_hashes"] != test_hashes or manifest["train_hashes"] != train_hashes
+            or manifest["experiment_id"] != eid
+            or file_hash(directory / "components.csv") != manifest["components_sha256"]
+            or file_hash(directory / "predictions.txt") != manifest["prediction_sha256"]):
+        raise ValueError("Incumbent submission files or input fingerprints changed")
+    table = pd.read_csv(directory / "components.csv", float_precision="round_trip")
+    np.testing.assert_array_equal(table.source_row, np.arange(1, 2932))
+    original = read_json(root / "outputs/experiments" / eid / "config.json")
+    result, settings = {}, {}
+    for key in [*cfg["members"], *cfg["fixed_weights"]]:
+        if cfg["comparison_experiments"][key] == original["comparison_experiments"].get(key):
+            values = table[key].to_numpy()
+            if not np.all((values >= 1) & (values <= 5)):
+                raise ValueError("Invalid saved test component")
+            result[key] = values
+            settings[key] = manifest["member_parameters"][key]
+    return result, settings
+
+
 def ensemble_round(root, cfg, resume_id=None, reproduction_of=None):
     _, y, core = load_training_data(root)
     ratings, dates, days, hashes = load_temporal_inputs(root)
@@ -132,6 +185,9 @@ def ensemble_round(root, cfg, resume_id=None, reproduction_of=None):
     begin = time.monotonic()
     prediction = np.full(len(y), np.nan)
     weight_records = []
+    calibration_records = {}
+    gate_records = {}
+    raw_prediction = np.full(len(y), np.nan)
     try:
         for fold in sorted(folds.fold.unique()):
             outer = np.flatnonzero(folds.fold.to_numpy() != fold)
@@ -152,7 +208,11 @@ def ensemble_round(root, cfg, resume_id=None, reproduction_of=None):
                 internal = pd.DataFrame(
                     {"row_id": calibration, "source_row": calibration + 1}
                 )
+                existing = reuse_calibration(out, cfg, fold, calibration)
                 for key in cfg["members"]:
+                    if key in existing:
+                        internal[key] = existing[key]
+                        continue
                     partial = path / f"{key}.csv"
                     marker = path / f"{key}.sha256"
                     if marker.exists() and marker.read_text() == file_hash(partial):
@@ -182,7 +242,27 @@ def ensemble_round(root, cfg, resume_id=None, reproduction_of=None):
             weights = weights_for(
                 internal[cfg["members"]], y[calibration], cfg["weight_penalty"]
             )
-            prediction[valid] = calibrated_mix(preds.iloc[valid], weights, cfg)
+            raw_prediction[valid] = calibrated_mix(preds.iloc[valid], weights, cfg)
+            if "rating_calibration" in cfg:
+                from competition.rating_calibration import adjustment, fit_adjustment
+
+                internal_mean = internal[cfg["members"]].to_numpy() @ weights
+                model = fit_adjustment(X.iloc[calibration], internal_mean, y[calibration],
+                                       **cfg["rating_calibration"])
+                held_mean = preds.iloc[valid][cfg["members"]].to_numpy() @ weights
+                share = 1 - sum(cfg["fixed_weights"].values())
+                raw_prediction[valid] += share * adjustment(X.iloc[valid], held_mean, model)
+                calibration_records[str(fold)] = model
+            if "weight_gate" in cfg:
+                from competition.ensemble_gate import fit_gate, personalized_mix
+
+                keys = cfg["members"]
+                gate = fit_gate(X.iloc[calibration], internal[keys], weights, y[calibration], **cfg["weight_gate"])
+                held = preds.iloc[valid][keys].to_numpy()
+                delta = personalized_mix(X.iloc[valid], held, weights, gate) - held @ weights
+                raw_prediction[valid] += (1 - sum(cfg["fixed_weights"].values())) * delta
+                gate_records[str(fold)] = gate
+            prediction[valid] = clip_predictions(raw_prediction[valid])
             weight_records.append(
                 dict(fold=int(fold), **dict(zip(cfg["members"], weights)))
             )
@@ -193,7 +273,16 @@ def ensemble_round(root, cfg, resume_id=None, reproduction_of=None):
         fold_metrics, metrics = blend_scores(reference, prediction)
         fold_metrics["n_train"] = len(y) - fold_metrics.n_valid
         result = reference.copy()
-        result["prediction_raw"] = result["prediction"] = prediction
+        result["prediction_raw"], result["prediction"] = raw_prediction, prediction
+        if calibration_records:
+            raw_scores, raw_metrics = blend_scores(reference, raw_prediction)
+            fold_metrics["raw_rmse"] = raw_scores.rmse
+            clipped = pd.Series(raw_prediction != prediction)
+            fold_metrics["n_clipped"] = clipped.groupby(folds.fold).sum().to_numpy()
+            metrics.update(raw_oof_rmse=raw_metrics["overall_oof_rmse"], n_clipped=int(clipped.sum()))
+            write_json(folder / "rating_calibration.json", calibration_records)
+        if gate_records:
+            write_json(folder / "weight_gate.json", gate_records)
         if reproduction_of:
             previous = pd.read_csv(out / reproduction_of / "oof_predictions.csv")
             np.testing.assert_allclose(
@@ -210,6 +299,10 @@ def ensemble_round(root, cfg, resume_id=None, reproduction_of=None):
             members=cfg["members"],
         )
         write_json(folder / "metrics.json", metrics)
+        if gate_records:
+            params["weight_gate"] = cfg["weight_gate"]
+        if calibration_records:
+            params["rating_calibration"] = cfg["rating_calibration"]
         write_json(folder / "hyperparameters.json", params)
         meta.update(
             status="complete",
@@ -253,7 +346,7 @@ def ensemble_round(root, cfg, resume_id=None, reproduction_of=None):
         append_experiment(root, row)
         if not reproduction_of:
             write_json(
-                out / "research_ensemble_round.json",
+                out / cfg.get("round_manifest", "research_ensemble_round.json"),
                 {"experiment_ids": [meta["experiment_id"]]},
             )
     except Exception as error:
@@ -332,8 +425,7 @@ def export_submission(root, experiment_id):
         ):
             raise ValueError("Existing submission changed")
         return destination / "predictions.txt"
-    components = {}
-    settings = {}
+    components, settings = reuse_test_components(root, cfg, test_hashes, {**core, **train_hashes})
     with tempfile.TemporaryDirectory(
         dir=destination.parent
     ) as temporary, threadpool_limits(limits=1):
@@ -343,9 +435,13 @@ def export_submission(root, experiment_id):
             *cfg["members"],
             *[k for k in cfg["fixed_weights"] if k != cfg["anchor"]],
         ]:
+            if key in components:
+                continue
             fitted = fit_member(configs[key], train, y)
             components[key] = clip_predictions(fitted.predict(test))
             settings[key] = fitted.get_params(deep=False)
+            if hasattr(fitted, "penalty_"):
+                settings[key]["selected_penalty"] = fitted.penalty_
         anchor = cfg["anchor"]
         anchor_cfg = configs[anchor]
         feature_set = anchor_cfg["model"]["features"]
@@ -359,22 +455,48 @@ def export_submission(root, experiment_id):
                 temporal_settings=anchor_cfg["temporal_features"],
             )
 
-        xa = xgb_features(train_r, train_d, train_t)
-        xt = xgb_features(test_r, test_d, test_t)
-        records = pd.read_csv(
-            out / cfg["comparison_experiments"][anchor] / "fold_metrics.csv"
-        ).sort_values("fold")
-        settings[anchor] = [json.loads(s) for s in records.hyperparameters_json]
-        # Each recipe was chosen solely inside training data. Average full-data refits.
-        components[anchor] = np.mean(
-            [
-                clip_predictions(XGBRegressor(**params).fit(xa, y).predict(xt))
-                for params in settings[anchor]
-            ],
-            axis=0,
-        )
+        if anchor not in components and anchor_cfg["model"]["type"] == "fixed_115_boost":
+            fitted = fit_member(anchor_cfg, train, y)
+            components[anchor] = clip_predictions(fitted.predict(test))
+            settings[anchor] = fitted.get_params(deep=False)
+        if anchor not in components:
+            xa = xgb_features(train_r, train_d, train_t)
+            xt = xgb_features(test_r, test_d, test_t)
+            records = pd.read_csv(
+                out / cfg["comparison_experiments"][anchor] / "fold_metrics.csv"
+            ).sort_values("fold")
+            settings[anchor] = [json.loads(s) for s in records.hyperparameters_json]
+            # Each recipe was chosen solely inside training data. Average full-data refits.
+            components[anchor] = np.mean(
+                [
+                    clip_predictions(XGBRegressor(**params).fit(xa, y).predict(xt))
+                    for params in settings[anchor]
+                ],
+                axis=0,
+            )
         table = pd.DataFrame(components)
         predictions = calibrated_mix(table, weights, cfg)
+        calibration_info = {}
+        if "rating_calibration" in cfg:
+            from competition.rating_calibration import adjustment, fit_adjustment
+
+            free_oof = parents[cfg["members"]].to_numpy() @ weights
+            model = fit_adjustment(train, free_oof, y, **cfg["rating_calibration"])
+            free_test = table[cfg["members"]].to_numpy() @ weights
+            share = 1 - sum(cfg["fixed_weights"].values())
+            table["calibration_delta"] = share * adjustment(test, free_test, model)
+            predictions = clip_predictions(predictions + table["calibration_delta"].to_numpy())
+            calibration_info["rating_calibration"] = model
+        if "weight_gate" in cfg:
+            from competition.ensemble_gate import fit_gate, personalized_mix
+
+            keys = cfg["members"]
+            gate = fit_gate(train, parents[keys], weights, y, **cfg["weight_gate"])
+            held = table[keys].to_numpy()
+            delta = personalized_mix(test, held, weights, gate) - held @ weights
+            table["weight_gate_delta"] = (1 - sum(cfg["fixed_weights"].values())) * delta
+            predictions = clip_predictions(predictions + table["weight_gate_delta"].to_numpy())
+            calibration_info["weight_gate"] = gate
         table.insert(0, "source_row", np.arange(1, len(table) + 1))
         table.to_csv(stage / "components.csv", index=False, float_format="%.17g")
         path = write_submission(predictions, stage / "predictions.txt")
@@ -404,6 +526,7 @@ def export_submission(root, experiment_id):
                 components_sha256=file_hash(stage / "components.csv"),
                 test_rmse=None,
                 submitted=False,
+                **calibration_info,
             ),
         )
         os.rename(stage, destination)

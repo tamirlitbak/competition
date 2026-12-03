@@ -1,0 +1,70 @@
+{
+  "mode": "proxy_errors",
+  "model": {
+    "key": "e1_proxy_errors",
+    "name": "Ensemble 1 with a learned three-film surprise correction",
+    "features": "Three masked proxy-star errors",
+    "preprocessing": "Within-fold proxy ridges and one shrunk slope",
+    "type": "proxy_errors"
+  },
+  "comparison_experiments": {
+    "ensemble": "20261118T181827393430Z_cf_nested_portfolio_77ba63a4",
+    "anchor_cache": "20261127T152702799513Z_cf_all_weights_learned_8b0a220e"
+  },
+  "cv": {
+    "n_splits": 10,
+    "random_state": 42,
+    "shuffle": true
+  },
+  "parameters": {
+    "positions": [
+      49,
+      35,
+      10
+    ],
+    "titles": [
+      "The Wedding Planner",
+      "Two Weeks Notice",
+      "Sweet Home Alabama"
+    ],
+    "penalty": 200,
+    "max_abs_slope": 0.25,
+    "weight_seed": 42
+  },
+  "parent_hashes": {
+    "config.json": "eea94a4fc07bd322966681aa45ad3810af77763315ae2128b26d0020398e3e3b",
+    "oof_predictions.csv": "979cc929f9c65ce073cd2b48791c5eb5d4157a19ba218712b8fdbddf661bce56",
+    "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+  },
+  "inner_prediction_hashes": {
+    "1": "ad034c7bcbf3defb7bc2afac0113190aace25805a07d9b6f53ea981720a210c0",
+    "2": "d32701d63dddf14366aad0c15b8358857666ae26a839ffe860404b720d82241d",
+    "3": "a2d2c94e2333127d0c96b8229647a25120bc3da78f2419d5ab0d91c059d0e2aa",
+    "4": "3a178419cd58f54ba30d2fdc1e6b30146be7405d2a9ca99f8229a18874001c53",
+    "5": "00b6ce69223e9e39c34d162340281eeb1b99cb32b3594f2da81f2a67fcfe77b1",
+    "6": "47088621fd9dca54a5aa9b75fd863f6c44af9484c419e3f204dcb5057c3cd1fe",
+    "7": "5bf3fc7b395042f6f99f82dd03706f6e0d854c09a06e449d52b2b2ff487951d5",
+    "8": "e06d832bd04da14bf70b3139345bf2d590a835c838fd928c433f833d7ccb77c1",
+    "9": "f918605e621aabeda3c4cfdea102b5f464dbf4973257f795a2e0e6e16b06600e",
+    "10": "3b33b68587f36eca1c2885b069725350d6c9a1ddd5dece0e1ca80928119dc2d7"
+  },
+  "titles_sha256": "15cf9030659255acfb3fd0f86f2a0197bf3f17890da7857f80a9d0ba6b61976d",
+  "anchor_inner_hashes": {
+    "1": "197d3b66921abe2b409482f1261bb475b95e4dc70febee1b472d163b32e5915e",
+    "2": "ff46d1d1e444de74153b9ae7bbdd724dc5e2a9c1fb6b1da242c0e2e1039d55b7",
+    "3": "9cbcc0319b7abd7878ece47ee70758dac836aecdc244fcf2b7453ab231236a42",
+    "4": "f3ce049d9084aa7e63f6c3689bd232e0ca5eecfa6289ef4f56d4578b130a76e3",
+    "5": "c255229d62883f2a5bf50c47d38a26367f777d461e5a3f60c421b869b4201ff3",
+    "6": "171e28741d93dbdbbdacfcee331162c7a07e73bb10fc828e1ef24f3315b686b5",
+    "7": "990ab4009762f31cac878a4f6c91e381259e321f46df744f29f55f541467c972",
+    "8": "6d4a4c40b53bae332ad0a9930b95cac48c188f0711ef1c42b5d6f6e361465236",
+    "9": "343bc7d98c407a43544a799a34f07218bef2243eee497cb2795e3fa26b4c3b69",
+    "10": "980f531bd1588709cb35819e6e905fdafb4f095e7373aa071fa168d0421f5911"
+  },
+  "evaluation_plan": {
+    "primary": "One scalar multiplying the mean available signed surprise, with no intercept. Compare final clipped predictions with the original seven-component Ensemble 1 on the shared ten outer folds.",
+    "calibration": "Five original free members and the original attention learner are cached on matching held-out calibration users. The 16% XGBoost slot uses the historical fixed 115-feature booster for internal calibration only. Outer evaluation always uses the exact original Ensemble 1.",
+    "diagnostic": "Bound gains possible for this signal using the best clipped slope separately within each outer evaluation fold after scoring. Never use these diagnostic slopes for a model or a submission.",
+    "promotion": "OOF gain at least 0.0003, wins in at least 6/10 folds and a positive pooled gain on folds 5-10. Report smaller effects and paired uncertainty."
+  }
+}

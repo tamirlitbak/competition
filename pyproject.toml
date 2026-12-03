@@ -10,6 +10,8 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "pandas>=2.0", "scikit-learn>=1.5", "threadpoolctl>=3.5", "xgboost>=2.1", "optuna>=4.0,<5"]
 
 [project.optional-dependencies]
+tabm = ["tabm==0.0.3"]
+tabpfn = ["tabpfn==10.3.0", "truststore>=0.10"]
 recommender = ["torch>=2.5,<3", "catboost>=1.2,<2"]
 dev = ["pytest>=7"]
 eda = [

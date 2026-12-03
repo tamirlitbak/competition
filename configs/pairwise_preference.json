@@ -1,0 +1,62 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "outer_workers": 1,
+  "round_manifest": "pairwise_preference_round.json",
+  "evaluation_plan": {
+    "reference": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "previous_residual_booster": "20261118T180329382438Z_cf_cat_resid_d0343f1a",
+    "blend_weight": 0.2,
+    "followup_folds": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "comparison": "Matched frozen initialization vs auxiliary pair pretraining. Use the same star head and fixed 20% share for both. Assess matched OOF gain overall and on folds 5-10. Auxiliary accuracy on fixed unseen users is diagnostic only.",
+    "evidence_rule": "A promising blend must improve on Ensemble 2 overall, on folds 5-10, and in at least four of those six folds, as well as beating the matched control blend. No test use in this round."
+  },
+  "models": [
+    {
+      "key": "cf_pairwise_control",
+      "name": "Auxiliary factor initialization without pair training",
+      "features": "temporal_collaborative_inputs",
+      "type": "pairwise_cf",
+      "preprocessing": "none",
+      "parameters": {
+        "epochs": 0,
+        "pairs_per_user": 12,
+        "diagnostic_pairs": 32,
+        "width": 16,
+        "batch_size": 192,
+        "learning_rate": 0.004,
+        "iterations": 440,
+        "depth": 5,
+        "seed": 42
+      }
+    },
+    {
+      "key": "cf_pairwise_pretrained",
+      "name": "Two-film masked preference pretraining",
+      "features": "temporal_collaborative_inputs",
+      "type": "pairwise_cf",
+      "preprocessing": "none",
+      "parameters": {
+        "epochs": 20,
+        "pairs_per_user": 12,
+        "diagnostic_pairs": 32,
+        "width": 16,
+        "batch_size": 192,
+        "learning_rate": 0.004,
+        "iterations": 440,
+        "depth": 5,
+        "seed": 42
+      }
+    }
+  ]
+}

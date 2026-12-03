@@ -1,0 +1,379 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "round_manifest": "genre_preference_round.json",
+  "evaluation_plan": {
+    "reference": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+    "candidate_weight": 0.2,
+    "exploratory_folds": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "followup_folds": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "promotion_rule": "Require lower pooled and follow-up RMSE and wins in at least four of the six follow-up folds. Compare the fixed 20% blend, the standalone model and the prespecified calendar adjustment to the same incumbent.",
+    "nested_portfolio": "Also test the incumbent weight-learning protocol with the genre member added. Keep the original anchor shares and weight penalty. No outer-fold weight search.",
+    "mapping": "Fixed manually assigned genre anchors from the supplied titles, under the instructor's genre exception. No film attributes beyond genre."
+  },
+  "models": [
+    {
+      "key": "cf_genre_preference",
+      "name": "Genre preferences and within-user comparisons in residual CatBoost",
+      "type": "genre_preference",
+      "features": "temporal_collaborative_inputs",
+      "preprocessing": "none",
+      "parameters": {
+        "genre_anchors": [
+          {
+            "name": "romantic_comedy",
+            "titles": [
+              [
+                5,
+                "Pretty Woman"
+              ],
+              [
+                10,
+                "Sweet Home Alabama"
+              ],
+              [
+                14,
+                "What Women Want"
+              ],
+              [
+                21,
+                "How to Lose a Guy in 10 Days"
+              ],
+              [
+                35,
+                "Two Weeks Notice"
+              ],
+              [
+                39,
+                "50 First Dates"
+              ],
+              [
+                41,
+                "My Big Fat Greek Wedding"
+              ],
+              [
+                49,
+                "The Wedding Planner"
+              ],
+              [
+                76,
+                "Maid in Manhattan"
+              ],
+              [
+                90,
+                "Somethings Gotta Give"
+              ]
+            ]
+          },
+          {
+            "name": "romantic_drama",
+            "titles": [
+              [
+                43,
+                "Titanic"
+              ],
+              [
+                44,
+                "Dirty Dancing"
+              ],
+              [
+                60,
+                "Ghost"
+              ],
+              [
+                99,
+                "The Notebook"
+              ]
+            ]
+          },
+          {
+            "name": "comedy",
+            "titles": [
+              [
+                15,
+                "Bruce Almighty"
+              ],
+              [
+                33,
+                "Sister Act"
+              ],
+              [
+                65,
+                "Mr Deeds"
+              ],
+              [
+                75,
+                "Ferris Buellers Day Off"
+              ],
+              [
+                78,
+                "Meet the Parents"
+              ],
+              [
+                79,
+                "Dodgeball A True Underdog Story"
+              ],
+              [
+                92,
+                "Anger Management"
+              ],
+              [
+                95,
+                "American Pie"
+              ],
+              [
+                97,
+                "The School of Rock"
+              ],
+              [
+                98,
+                "Napoleon Dynamite"
+              ]
+            ]
+          },
+          {
+            "name": "action_thriller",
+            "titles": [
+              [
+                8,
+                "Con Air"
+              ],
+              [
+                13,
+                "The Rock"
+              ],
+              [
+                17,
+                "The Bourne Identity"
+              ],
+              [
+                18,
+                "The Italian Job"
+              ],
+              [
+                22,
+                "Lethal Weapon 4"
+              ],
+              [
+                27,
+                "Gone in 60 Seconds"
+              ],
+              [
+                53,
+                "Swordfish"
+              ],
+              [
+                54,
+                "The Bourne Supremacy"
+              ],
+              [
+                61,
+                "Air Force One"
+              ],
+              [
+                63,
+                "Man on Fire"
+              ],
+              [
+                66,
+                "Collateral"
+              ],
+              [
+                84,
+                "S.W.A.T."
+              ],
+              [
+                87,
+                "Enemy of the State"
+              ],
+              [
+                96,
+                "The Fast and the Furious"
+              ]
+            ]
+          },
+          {
+            "name": "crime_drama",
+            "titles": [
+              [
+                26,
+                "Pulp Fiction"
+              ],
+              [
+                42,
+                "Mystic River"
+              ],
+              [
+                45,
+                "Catch Me If You Can"
+              ],
+              [
+                50,
+                "The Shawshank Redemption Special Edition"
+              ],
+              [
+                72,
+                "The Silence of the Lambs"
+              ],
+              [
+                73,
+                "Memento"
+              ]
+            ]
+          },
+          {
+            "name": "science_fiction",
+            "titles": [
+              [
+                1,
+                "Independence Day"
+              ],
+              [
+                3,
+                "The Day After Tomorrow"
+              ],
+              [
+                19,
+                "I Robot"
+              ],
+              [
+                47,
+                "The Matrix"
+              ],
+              [
+                56,
+                "Men in Black II"
+              ],
+              [
+                59,
+                "Men in Black"
+              ],
+              [
+                89,
+                "Minority Report"
+              ]
+            ]
+          },
+          {
+            "name": "animation",
+            "titles": [
+              [
+                23,
+                "Shrek 2"
+              ],
+              [
+                46,
+                "Finding Nemo (Widescreen)"
+              ],
+              [
+                64,
+                "The Incredibles"
+              ],
+              [
+                70,
+                "Monsters Inc."
+              ],
+              [
+                71,
+                "Shrek (Full-screen)"
+              ]
+            ]
+          },
+          {
+            "name": "historical_war",
+            "titles": [
+              [
+                2,
+                "The Patriot"
+              ],
+              [
+                11,
+                "Pearl Harbor"
+              ],
+              [
+                30,
+                "Men of Honor"
+              ],
+              [
+                31,
+                "Gladiator"
+              ],
+              [
+                36,
+                "Troy"
+              ],
+              [
+                51,
+                "The Last Samurai"
+              ],
+              [
+                58,
+                "Braveheart"
+              ],
+              [
+                68,
+                "Saving Private Ryan"
+              ]
+            ]
+          },
+          {
+            "name": "fantasy_adventure",
+            "titles": [
+              [
+                4,
+                "Pirates of the Caribbean: The Curse of the Black Pearl"
+              ],
+              [
+                29,
+                "Lord of the Rings: The Two Towers"
+              ],
+              [
+                32,
+                "Lord of the Rings: The Fellowship of the Ring"
+              ],
+              [
+                38,
+                "National Treasure"
+              ],
+              [
+                40,
+                "Indiana Jones and the Last Crusade"
+              ],
+              [
+                62,
+                "Lord of the Rings: The Return of the King"
+              ],
+              [
+                74,
+                "Tomb Raider"
+              ],
+              [
+                91,
+                "Raiders of the Lost Ark"
+              ]
+            ]
+          }
+        ],
+        "residual": true,
+        "seed": 42,
+        "iterations": 440,
+        "depth": 5
+      }
+    }
+  ]
+}

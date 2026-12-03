@@ -34,7 +34,7 @@ def file_hash(path: Path) -> str:
 def environment_info() -> dict:
     """Record numerical dependencies and platform; single-thread execution is enforced."""
     versions = {name: importlib.metadata.version(name) for name in ENV_PACKAGES}
-    for optional in ["catboost", "torch"]:
+    for optional in ["catboost", "torch", "tabpfn", "tabm", "rtdl-num-embeddings"]:
         try:
             versions[optional] = importlib.metadata.version(optional)
         except importlib.metadata.PackageNotFoundError:

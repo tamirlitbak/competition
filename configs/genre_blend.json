@@ -1,0 +1,47 @@
+{
+  "cv": {
+    "n_splits": 10,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "blend_roles": [
+    "ensemble",
+    "candidate"
+  ],
+  "candidate_weights": [
+    0.2
+  ],
+  "model": {
+    "key": "cf_genre_blend20",
+    "type": "oof_blend",
+    "name": "Ensemble 2 with 20% genre-preference predictions",
+    "features": "saved_parent_oof",
+    "preprocessing": "average_clipped_parent_predictions",
+    "candidate_weight": 0.2
+  },
+  "parents": {
+    "ensemble": {
+      "experiment_id": "20261120T143312428011Z_cf_occasion_portfolio_b8779cc6",
+      "artifact_hashes": {
+        "oof_predictions.csv": "6b95a8ab1a701419514c4167e10b0a5a46108e83ac28e809e4e881d3cef4bc0e",
+        "config.json": "65e5e54c0aa2ce9c055b18a03c6f87ab988a338bb5d6bdaea6d51565397aafa3",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4",
+        "metadata.json": "4cb31009733f4ead9cb20e27611e89fda404704ab30bc1fde6f29763ec6c79c9",
+        "metrics.json": "2325d54c02f512eb362527b664a6e4e82123157a8e24c0a75d7baa2ad208847b"
+      }
+    },
+    "candidate": {
+      "experiment_id": "20261127T151956917202Z_cf_genre_preference_ff777b73",
+      "artifact_hashes": {
+        "config.json": "fdecd4595ae1e5dc2a0bc05fbf277dac8e8e2c5f23d46cce8c7eabf98a85519c",
+        "oof_predictions.csv": "0862760d99fa06e77848de1ae3988b0ad68f2238cd5e8d0c60a81b35b4d39d1f",
+        "fold_metrics.csv": "8410c292649d60722dd92dcf65e884f16b817ddf8adcd0d2faa92553a863fceb",
+        "metrics.json": "b5ad950f49d4036b25f9a55992e8c1f21b31b30c59d9db799bb4452036ed1ff5",
+        "metadata.json": "81854f828691d50affb703d273ea2c3d58b7794e85960f2c56df3da4b7fcbf43",
+        "outer_folds.csv": "f786fd2d91f21403dd819d78755ff3679d918b8ea683cb0ec026d19087adb3d4"
+      }
+    }
+  },
+  "prediction_policy": "Fixed convex average of bounded parent predictions",
+  "evaluation_scope": "Same ten folds as the parent experiments. Folds 1-4 informed exploratory error diagnosis."
+}
